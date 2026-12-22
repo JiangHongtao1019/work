@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step5 Pro · Index Q 算子融合实测</title>
+<style>
+:root{--ink:#142e38;--soft:#516872;--green:#007964;--line:#d7e1e1;--orange:#b54e1c;--paper:#f5f7f6;--mono:Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{max-width:1080px;margin:auto;width:92%}
+header,footer,.line,.row,.summary{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding:24px 0;border-bottom:1px solid var(--line);font-weight:700}
+header span:first-child{display:flex;align-items:center;gap:12px}
+.logo{display:inline-block;width:24px;height:24px;background:linear-gradient(90deg,var(--green) 26%,transparent 26% 37%,var(--green) 37% 63%,transparent 63% 74%,var(--green) 74%);clip-path:polygon(0 0,100% 0,100% 53%,64% 53%,64% 77%,27% 77%,27% 100%,0 100%)}
+small,footer{font-size:13px;color:var(--soft)}
+header small,.label,.step,code,button{font-family:var(--mono)}
+.hero{display:grid;grid-template-columns:1fr auto;align-items:center;gap:32px;padding:44px 0 36px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4.5vw,52px);line-height:1.25;letter-spacing:-1.6px;margin:10px 0 16px}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.4;letter-spacing:-.4px}
+h3{font-size:18px;margin-bottom:6px}
+.label,.step{font-size:13px;font-weight:700;color:var(--green);letter-spacing:1px}
+.hero p{max-width:700px;color:var(--soft)}
+.metric{padding-left:28px;border-left:1px solid #b9cecb}
+.metric strong{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1.4;letter-spacing:-1.5px;color:var(--green)}
+article{background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,34px);margin-bottom:22px}
+.step{display:block;margin-bottom:4px}
+.line{margin-bottom:24px;align-items:end}
+.flow{display:grid;grid-template-columns:96px repeat(5,1fr);gap:12px;align-items:stretch}
+.flow .key{align-self:center;color:var(--soft);font-size:14px}
+.key b{display:block;font-size:20px;color:var(--ink)}
+.box{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:13px 4px;border:1px solid var(--line);border-radius:10px;line-height:1.6;text-align:center;font-size:15px;font-weight:650;background:#f3f6f7}
+.box small{font-weight:400;display:block;font-size:12px}
+.box:not(.end):after{content:"›";position:absolute;left:calc(100% + 3px);font-size:18px;color:#82959c}
+.box.math{background:#e9eff7;border-color:#dbe4ef;color:#324f6a}
+.box.fused{grid-column:span 4;gap:3px;background:#e1f5ec;color:#006553;border-color:#a8dacc}
+.box code{font-size:13px;font-weight:500;color:inherit;max-width:100%}
+.box.fused code{font-size:15px;font-weight:700}
+.ops th,.ops td{text-align:left;white-space:normal;vertical-align:top}
+.ops th:nth-child(n+3),.ops td:nth-child(n+3){text-align:right;white-space:nowrap}
+.ops code{user-select:all}
+.ops tr:last-child td,.ops tr:last-child code{background:#eff8f4;color:var(--green);font-weight:650}
+.fused small{font-size:14px;color:#226756}
+.description{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:32px;border-top:1px solid var(--line);padding-top:18px}
+.description p,.note{font-size:15px;color:var(--soft)}
+b{color:var(--ink)}
+.selectors{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 26px}
+button{flex:1;min-width:56px;font-size:15px;cursor:pointer;background:white;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 6px}
+button:hover{background:#eef6f3}
+button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green);font-weight:bold}
+button:focus-visible,summary:focus-visible{outline:3px solid #4697c9;outline-offset:3px}
+.chart{display:grid;grid-template-columns:145px 1fr 103px;gap:20px 14px;align-items:center;margin:0 0 22px}
+.track{height:24px;background:#f2f5f5;border-radius:4px;overflow:hidden}
+.bar{height:100%;border-radius:4px;background:#58748c;transition:width .24s ease}
+.bar.good{background:var(--green)}.bar.bad{background:repeating-linear-gradient(-45deg,#cc703d 0 6px,#dc8654 6px 10px)}
+.value{text-align:right;font-weight:650;font-family:var(--mono)}
+.green{color:var(--green)}.orange{color:var(--orange)}
+.summary{background:#eff8f4;border-radius:10px;padding:16px 20px;font-size:16px;flex-wrap:wrap;gap:4px}
+.summary strong{color:var(--green);font-size:21px}
+#trade{margin:14px 0 2px}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:bold;color:var(--green)}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;margin:14px 0}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}th{font-weight:500;color:var(--soft)}th:first-child,td:first-child{text-align:left}
+tr.current td{background:#ecf8f2}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.notes p{font-size:15px;color:var(--soft)}
+code{overflow-wrap:anywhere;color:#38546a;font-size:.94em}
+footer{padding:4px 0 28px;flex-wrap:wrap}
+@media(max-width:780px){
+.ops,.ops tbody{display:block}.ops thead{display:none}
+.ops tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:6px 0}
+.ops td{border:none;padding:3px 6px}.ops td:nth-child(-n+2){grid-column:1/-1}.ops td:first-child{font-weight:650}
+.ops td:nth-child(n+3){text-align:left}.ops td:nth-child(3):before{content:"优化前 "}.ops td:nth-child(4):before{content:"优化后 "}
+.ops td:nth-child(n+3):after{content:" 次"}.box.fused code{font-size:12px}
+.hero{grid-template-columns:1fr;gap:18px;padding:26px 0}.metric{padding:0;border:none}
+.metric strong{display:inline-block;margin-right:12px}.metric small{display:block}
+.flow{grid-template-columns:1fr 1fr;gap:8px}
+.flow .key{grid-column:1/-1;margin-top:6px}.key b{display:inline;margin-right:10px}
+.box.end:not(.fused){grid-column:1/-1}.box.fused{grid-column:span 1;flex-direction:column;gap:2px;padding:8px}
+.fused small{font-size:12px}.box:not(.end):after{display:none}
+.description,.notes{grid-template-columns:1fr;gap:16px}.line{align-items:start;flex-direction:column;gap:4px;margin-bottom:14px}
+header small{font-size:11px}.chart{grid-template-columns:1fr auto;gap:6px 8px;font-size:15px}.track{grid-column:1/-1;grid-row:span 1;height:16px;margin-bottom:10px}
+.value{grid-column:2}.chart .track:nth-child(2){grid-row:2}.chart .track:nth-child(5){grid-row:4}.chart .track:nth-child(8){grid-row:6}
+.summary{padding:12px 14px}.summary strong{font-size:18px}button{min-width:46px}.selectors{display:grid;grid-template-columns:repeat(4,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}
+@media print{body{background:white;font-size:13px}article{break-inside:avoid}button[aria-pressed=false]{display:none}.bar,button,.box{print-color-adjust:exact}header,main,footer{width:100%}}
+</style>
+</head>
+<body>
+<header><span><i class="logo" aria-hidden="true"></i>Step5 Pro &nbsp;/&nbsp; 算子优化</span><small>ASCEND 950DT · W4A8</small></header>
+<main>
+<section class="hero">
+<div><div class="label">INDEX Q &nbsp; / &nbsp; TRITON</div>
+<h1>Index Q 从 5 次启动减到 2 次</h1>
+<p>稀疏注意力要先挑出值得关注的历史片段。Index Q 就是用来打分的查询向量。我们保留了生成查询的矩阵乘法，把后面的查表、归一化和旋转交给一个 Triton 算子完成。</p></div>
+<div class="metric"><small>48 tokens · 第二版比第一版再降</small><strong>9.53%</strong><small>单层 Index Q 耗时 · 含原生矩阵乘法</small></div>
+</section>
+<article id="round-two">
+<div class="line"><div><span class="step">第二轮优化 &nbsp;/&nbsp; 分块与调度</span><h2>48 个 token，只需启动 12 个计算块</h2></div><small>仍然只有 2 次算子启动</small></div>
+<p class="note">第一版每次都启动 64 个计算块。处理 48 个 token 时，每块处理 4 个，只有 12 块有活干。第二版只启动这 12 块。融合算子本身从 3.443 µs 降到 2.290 µs。算上矩阵乘法，整段从 12.325 µs 降到 11.150 µs。</p>
+<div class="scroll"><table><thead><tr><th>Tokens</th><th>原始路径 µs</th><th>第一版 µs</th><th>第二版 µs</th><th>第二版相比第一版的降幅</th></tr></thead><tbody>
+<tr><td>1</td><td>12.926</td><td>10.199</td><td>9.312</td><td class="green">8.70%</td></tr>
+<tr><td>24</td><td>14.508</td><td>11.525</td><td>10.247</td><td class="green">11.09%</td></tr>
+<tr><td>48</td><td>15.136</td><td>12.325</td><td>11.150</td><td class="green">9.53%</td></tr>
+<tr><td>128</td><td>19.072</td><td>15.509</td><td>14.601</td><td class="green">5.85%</td></tr>
+<tr><td>512</td><td>39.271</td><td>31.049</td><td>31.044</td><td class="green">0.02%</td></tr>
+<tr><td>1,536</td><td>84.074</td><td>68.682</td><td>69.302</td><td class="orange">-0.90%</td></tr>
+<tr><td>8,192</td><td>363.949</td><td>312.149</td><td>308.901</td><td class="green">1.04%</td></tr>
+</tbody></table></div>
+<p class="note">小批量受益最明显。交换前后版本的测试顺序、改变图内调用次数后，48 tokens 仍降低 9.1%–9.5%，8,192 tokens 降低约 1%。512 和 1,536 tokens 在复测中基本持平。负降幅表示本轮测得的耗时增加。</p>
+<details><summary>展开第二轮全部 35 组数据和测试方法</summary>
+<div class="scroll"><table><thead><tr><th>Tokens</th><th>原始路径 µs</th><th>第一版 µs</th><th>第二版 µs</th><th>第二版相比第一版的降幅</th></tr></thead><tbody>
+<tr><td>1</td><td>12.926</td><td>10.199</td><td>9.312</td><td class="green">8.70%</td></tr>
+<tr><td>4</td><td>13.210</td><td>10.461</td><td>9.407</td><td class="green">10.08%</td></tr>
+<tr><td>7</td><td>13.427</td><td>10.617</td><td>9.575</td><td class="green">9.81%</td></tr>
+<tr><td>16</td><td>13.808</td><td>10.971</td><td>9.855</td><td class="green">10.17%</td></tr>
+<tr><td>24</td><td>14.508</td><td>11.525</td><td>10.247</td><td class="green">11.09%</td></tr>
+<tr><td>32</td><td>14.715</td><td>11.732</td><td>10.498</td><td class="green">10.52%</td></tr>
+<tr><td>33</td><td>14.873</td><td>12.086</td><td>10.829</td><td class="green">10.40%</td></tr>
+<tr><td>48</td><td>15.136</td><td>12.325</td><td>11.150</td><td class="green">9.53%</td></tr>
+<tr><td>64</td><td>15.737</td><td>12.824</td><td>11.689</td><td class="green">8.85%</td></tr>
+<tr><td>96</td><td>17.658</td><td>14.099</td><td>13.065</td><td class="green">7.33%</td></tr>
+<tr><td>128</td><td>19.072</td><td>15.509</td><td>14.601</td><td class="green">5.85%</td></tr>
+<tr><td>160</td><td>20.907</td><td>16.947</td><td>16.236</td><td class="green">4.20%</td></tr>
+<tr><td>161</td><td>21.672</td><td>17.634</td><td>17.097</td><td class="green">3.05%</td></tr>
+<tr><td>192</td><td>22.718</td><td>18.552</td><td>18.004</td><td class="green">2.95%</td></tr>
+<tr><td>256</td><td>26.516</td><td>21.790</td><td>21.418</td><td class="green">1.71%</td></tr>
+<tr><td>320</td><td>27.767</td><td>23.194</td><td>22.163</td><td class="green">4.45%</td></tr>
+<tr><td>384</td><td>31.195</td><td>26.148</td><td>25.171</td><td class="green">3.74%</td></tr>
+<tr><td>511</td><td>37.753</td><td>31.533</td><td>31.098</td><td class="green">1.38%</td></tr>
+<tr><td>512</td><td>39.271</td><td>31.049</td><td>31.044</td><td class="green">0.02%</td></tr>
+<tr><td>513</td><td>43.054</td><td>37.081</td><td>36.794</td><td class="green">0.77%</td></tr>
+<tr><td>640</td><td>51.607</td><td>44.913</td><td>44.286</td><td class="green">1.40%</td></tr>
+<tr><td>768</td><td>57.889</td><td>50.014</td><td>49.585</td><td class="green">0.86%</td></tr>
+<tr><td>1,024</td><td>58.835</td><td>50.206</td><td>50.100</td><td class="green">0.21%</td></tr>
+<tr><td>1,025</td><td>57.458</td><td>50.345</td><td>50.104</td><td class="green">0.48%</td></tr>
+<tr><td>1,536</td><td>84.074</td><td>68.682</td><td>69.302</td><td class="orange">-0.90%</td></tr>
+<tr><td>1,537</td><td>78.651</td><td>68.805</td><td>68.350</td><td class="green">0.66%</td></tr>
+<tr><td>2,048</td><td>95.307</td><td>82.087</td><td>81.712</td><td class="green">0.46%</td></tr>
+<tr><td>2,049</td><td>108.884</td><td>97.267</td><td>94.885</td><td class="green">2.45%</td></tr>
+<tr><td>2,560</td><td>120.642</td><td>103.897</td><td>103.701</td><td class="green">0.19%</td></tr>
+<tr><td>3,072</td><td>146.021</td><td>123.528</td><td>122.839</td><td class="green">0.56%</td></tr>
+<tr><td>4,095</td><td>191.866</td><td>164.623</td><td>157.956</td><td class="green">4.05%</td></tr>
+<tr><td>4,096</td><td>193.090</td><td>159.792</td><td>157.787</td><td class="green">1.25%</td></tr>
+<tr><td>4,097</td><td>207.978</td><td>177.050</td><td>173.631</td><td class="green">1.93%</td></tr>
+<tr><td>8,192</td><td>363.949</td><td>312.149</td><td>308.901</td><td class="green">1.04%</td></tr>
+<tr><td>16,384</td><td>710.482</td><td>616.702</td><td>609.526</td><td class="green">1.16%</td></tr>
+</tbody></table></div>
+<p class="note">第一版对应提交 <code>d74ef3442</code>。第二版调整 <code>_step5_index_q_norm_rope_kernel</code> 的分块大小与启动数量，每块处理 2、4、8 或 16 个 token，最多启动 64 个计算块。原生 MatMul 与精度规则保持不变。</p>
+<p class="note">同一张 950DT、同一批合成输入和第 11 层真实权重，三条路径轮换顺序测试。每个图包含 12 次调用，每组回放 5 次，取 9 组单次耗时的中位数。20 层 × 15 种长度共 300 组逐元素对拍通过。下方第一轮数据来自另一轮计时，比较时以同表数据为准。</p>
+</details>
+</article>
+<article>
+<div class="line"><div><span class="step">01 &nbsp;/&nbsp; 执行流程</span><h2>原来要单独查表，现在边算边读</h2></div><small>每个方框代表一次设备启动，宽度不代表耗时</small></div>
+<div class="flow" aria-label="之前有五次启动，现在矩阵乘法和融合计算共两次">
+<div class="key"><b>优化前</b>5 次启动</div>
+<div class="box math">矩阵乘法<code>MatMulV3</code></div>
+<div class="box">限制位置<code>ClipByValueV2</code></div>
+<div class="box">查余弦表<code>GatherV2 · cos</code></div>
+<div class="box">查正弦表<code>GatherV2 · sin</code></div>
+<div class="box end">归一化与旋转<code>RMSNorm + RoPE</code></div>
+<div class="key"><b class="green">优化后</b>2 次启动</div>
+<div class="box math">矩阵乘法<code>MatMulV3</code></div>
+<div class="box fused end"><code>_step5_index_q_norm_rope_kernel</code><small>限制位置 → 直接读取两张表 → 归一化与旋转</small></div>
+</div>
+<div class="description">
+<p><b>省在哪儿？</b> 查表时直接读取当前 token 对应的正弦和余弦值。省去 3 次独立启动，也不用再单独存放修正后的位置和两份查表结果。</p>
+<p><b>计算变了吗？</b> 每个 token 仍有 8 个头，每头 128 个数。先对 128 个数归一化，再将前 32 个数两两配对旋转。剩下 96 个数保留归一化结果。</p>
+</div>
+<details open><summary>算子全名与启动次数 · 512 tokens 的 Profiler 记录</summary>
+<table class="ops" aria-label="设备侧算子名称及优化前后的启动次数">
+<thead><tr><th>计算步骤</th><th>Profiler 中的完整算子名</th><th>优化前（次）</th><th>优化后（次）</th></tr></thead>
+<tbody>
+<tr><td>Index Q 矩阵乘法</td><td><code>aclnnMatmul_MatMulV3Common_MatMulV3</code></td><td>1</td><td>1</td></tr>
+<tr><td>限制位置下标</td><td><code>aclnnClamp_ClipByValueV2AiCore_ClipByValueV2</code></td><td>1</td><td>0</td></tr>
+<tr><td>查 cos、sin 表</td><td><code>aclnnIndexSelect_GatherV2AiCore_GatherV2</code></td><td>2</td><td>0</td></tr>
+<tr><td>原归一化与旋转</td><td><code>_step4pro_rmsnorm_adj_rope_partial_kernel</code></td><td>1</td><td>0</td></tr>
+<tr><td>新融合算子</td><td><code>_step5_index_q_norm_rope_kernel</code></td><td>0</td><td>1</td></tr>
+</tbody></table>
+<p class="note">框架直接调用本仓库的 <code>triton_step5_index_q_norm_rope</code>。原来的两次 GatherV2 分别读取 cos 和 sin，现在都在新算子内部完成。</p>
+</details>
+</article>
+<article>
+<div class="line"><div><span class="step">02 &nbsp;/&nbsp; 第一轮融合实测</span><h2>选一个 token 数，看第一版的耗时</h2></div><small>单层耗时 · 微秒（µs）· 条越短越快</small></div>
+<div id="choices" class="selectors" role="group" aria-label="当前批次的 token 总数"></div>
+<div class="chart" role="group" aria-label="三种实现单次耗时对比">
+<span>原路径</span><div class="track"><div id="b0" class="bar"></div></div><span class="value" id="v0"></span>
+<b class="green">已采用 · 后处理融合</b><div class="track"><div id="b1" class="bar good"></div></div><span class="value green" id="v1"></span>
+<span class="orange">实验 · 全融合</span><div class="track"><div id="b2" class="bar bad"></div></div><span class="value orange" id="v2"></span>
+</div>
+<div aria-live="polite"><div class="summary"><span id="saving"></span><strong id="rate"></strong></div><p class="note" id="trade"></p></div>
+<details><summary>查看 11 组实测数据</summary><div class="scroll"><table><thead><tr><th>Tokens</th><th>原路径 µs</th><th>已采用 µs</th><th>耗时降幅</th><th>全融合 µs</th><th>全融合差异元素数</th></tr></thead><tbody id="data"></tbody></table></div>
+<p class="note">破折号表示未测试。全融合原型只覆盖 16 的倍数。差异元素数按全融合输出与原路径逐元素比较统计，已采用方案在上表所有测试中的差异元素数均为 0。</p></details>
+</article>
+<article>
+<div class="line"><div><span class="step">03 &nbsp;/&nbsp; 方案取舍</span><h2>为什么保留矩阵乘法？</h2></div></div>
+<div class="notes">
+<div><h3>一次启动也可能更慢</h3><p>把矩阵乘法也改成 Triton 后，8,192 tokens 的耗时达到 435.75 µs。原生矩阵乘法搭配融合后处理只需 311.10 µs。两者相差 124.65 µs。</p></div>
+<div><h3>实际权重确认精度</h3><p>这份 W4A8 模型的路由专家使用 4 位权重，Index Q 权重仍为 BF16。归一化和旋转用 FP32，最后写回 BF16。20 层 × 7 种长度，共 140 组逐元素对拍通过。</p></div>
+<div><h3>只改 Index Q 后处理</h3><p>沿用原生投影、ZeRO-3 权重绑定和现有 Triton 开关。其他形状或布局可走原路径。Index K、Z、W 和后续打分逻辑保持不变。</p></div>
+</div>
+<details><summary>测试口径与代码位置</summary>
+<p class="note">全融合实验算子 <code>_experimental_index_q_gemm_norm_rope</code> 仅在对比脚本中运行，未接入模型推理路径。</p>
+<p class="note">使用 Ascend 950DT 单卡、CANN 9.2.0、Triton Ascend 3.6.0，读取 Step5 Pro W4A8 的真实 Index Q 与归一化权重，输入为随机生成的 BF16 激活。计时使用第 11 层，包含矩阵乘、位置处理、查表、归一化与旋转。每个图含 15 次调用，预热后每组回放 4 次，用 NPU Event 计时并折算单次耗时，取 7 组中位数。不同长度独立缩放条形图。</p>
+<p class="note">512 tokens 的设备跟踪确认启动次数由 5 降至 2。额外检查了位置越界、非整块尾部，以及更换位置后回放图的输出。这里的降幅只适用于这段计算，未测试整模型吞吐或首 token 延迟。</p>
+<p class="note"><b>算子实现和预热</b>位于 <code>vllm_ascend/models/step4pro/triton_kernels.py</code>，同目录的 <code>model.py</code> 负责调用和回退。Index Q 融合不依赖 step-kernel。<br>
+<b>单算子基准</b>可运行 <code>benchmarks/bench_step4pro_index_q_norm_rope.py</code>。完整 GEMM 融合实验见 <code>bench_step5pro_index_q.py --full</code>。</p></details>
+</article>
+</main>
+<footer><span>Step5 Pro &nbsp;·&nbsp; 单层算子实测</span><span>2026.12.14 &nbsp; / &nbsp; Ascend 950DT</span></footer>
+<script>
+const rows=[[1,12.98,10.26],[7,13.37,10.63],[48,15.12,12.28,18.64,0.000244140625,9],[128,18.98,15.48,23.06,0.015625,34],[256,26.44,21.77,30.89,0.015625,65],[512,37.6,31.06,46.42,0.015625,176],[513,43.02,37.22],[1024,58.8,50.11,69.47,0.015625,264],[2048,94.58,82.08,115.56,0,0],[4096,182.4,157.57,208.12,0,0],[8192,372.04,311.1,435.75,0,0]];
+const el=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("en-US");
+const percent=(a,b)=>((1-b/a)*100).toFixed(2)+"%";
+const time=n=>n==null?"—":n.toFixed(2);
+function show(i){
+ const [t,a,b,f,err,count]=rows[i];
+ const peak=Math.max(a,f||0);
+ [...el("choices").children].forEach((button,j)=>button.setAttribute("aria-pressed",String(i===j)));
+ [...el("data").rows].forEach((r,j)=>r.classList.toggle("current",j===i));
+ [a,b,f].forEach((n,j)=>{
+ el("b"+j).style.width=100*(n||0)/peak+"%";
+ el("v"+j).textContent=n==null?"未测":time(n)+" µs";
+ });
+ el("saving").textContent=fmt(t)+" tokens 时，每层节省 "+time(a-b)+" µs";
+ el("rate").textContent="耗时降低 "+percent(a,b);
+ el("trade").textContent=f==null?"这个长度未运行全融合实验。选择 512 或 8192 可对比三种实现。":
+ "如果把矩阵乘也融进去，比已采用方案多用 "+time(f-b)+" µs。"+(count?"全融合与原路径有 "+fmt(count)+" 个元素不同，最大绝对误差为 "+err+"。":"此长度下三种方案输出逐元素一致。");
+}
+rows.forEach(([t,a,b,f,err,count],i)=>{
+ const button=document.createElement("button");button.type="button";button.textContent=t;button.onclick=()=>show(i);el("choices").append(button);
+ const row=el("data").insertRow();
+ [fmt(t),time(a),time(b),percent(a,b),time(f),count==null?"—":fmt(count)].forEach(x=>row.insertCell().textContent=x);
+});
+show(5);
+</script>
+</body>
+</html>

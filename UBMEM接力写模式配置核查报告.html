@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UBMEM 接力写模式配置核查报告 · Slot 18 / UBPU 1</title>
+<style>
+:root{--ink:#102f37;--mut:#4d666b;--green:#00685f;--edge:#d6e1df;--amber:#9c450f;--mono:Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:var(--ink);font:16px/1.75 "Microsoft YaHei","PingFang SC",sans-serif}main,nav{max-width:1080px;margin:auto;padding:0 30px}nav,.row,.tools,.metrics{display:flex;align-items:center;flex-wrap:wrap;gap:12px}nav,.row{justify-content:space-between}nav{min-height:64px;padding-top:12px;padding-bottom:12px}a{color:var(--green);text-underline-offset:4px}nav a{text-decoration:none;font-size:14px}nav b{font-size:14px;letter-spacing:.05em}.tools{gap:9px}button,input,select{color:inherit;line-height:1.45;font-family:inherit;font-size:14px;padding:8px 12px;border-radius:7px;border:1px solid #c2d3d0;background:white;cursor:pointer;max-width:100%}input{cursor:text}button:hover,select:hover{background:#e3f1ed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d48b36}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,38px);line-height:1.4;margin:7px 0 18px}h2{font-size:24px;margin-bottom:11px}h3{font-size:18px}header{background:#0a3639;color:white;padding:30px 34px;border-radius:15px}.kicker{font:bold 13px/1.7 var(--mono);color:#9ddfd2;letter-spacing:1px}header p{font-size:18px;color:#e1efec}header strong{color:#9bf3cd}header .boundary{font-size:15px;margin-top:8px;color:#d2e5e4}.metrics{margin-top:21px;border-top:1px solid #416467;padding-top:17px}.metrics div{flex:1;display:flex;gap:11px;align-items:center;font-size:14px;color:#cfe3df}.metrics div+div{padding-left:23px;border-left:1px solid #4c7070}.metrics b{font:700 31px/1.15 var(--mono);color:white}.metrics .on{color:#ffc592}
+section{margin:32px 0;scroll-margin-top:15px}.num{font:700 17px var(--mono);color:var(--green);margin-right:13px}code,.mono{font:.96em var(--mono)}code{background:#e6eeeb;padding:2px 4px;border-radius:4px;color:#084f4a;overflow-wrap:anywhere}.note{font-size:14px;color:var(--mut);margin-top:10px}p+p{margin-top:9px}.box{border:1px solid var(--edge);border-radius:12px;background:white;overflow:hidden;margin-top:15px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:10px 14px;border-bottom:1px solid #e2e9e6}th{background:#e6efec;font-size:14px}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f2f8f6}.hot,.cool{font-weight:bold;font-size:14px}.hot{color:var(--amber)}.cool{color:var(--green)}.tag{background:#fff0df;border-radius:5px;padding:3px 6px}.jump{padding:0;background:transparent;border:0;color:var(--green);font:15px var(--mono);text-decoration:underline;text-underline-offset:3px}.bars{padding:18px 22px}.track{display:flex;margin:14px 0 10px;overflow:hidden;border-radius:6px}.track span{flex:1;text-align:center;padding:8px;color:#fff;font-size:15px;font-weight:bold;background:#137668}.track span+span{background:#a6511f}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair>div{padding:2px 8px}.pair p{font-size:14px;color:var(--mut);margin:3px 0}.pair b{font-size:15px}ol{padding-left:23px;margin:8px 0}li{padding:4px 0}li::marker{color:var(--green);font-weight:bold}.callout{border-left:4px solid #c07736;padding:12px 17px;margin-top:14px;background:#fff2e5;color:#613c23}
+label{font-size:14px;display:flex;gap:6px;align-items:center}#results{max-height:355px}#results th{position:sticky;top:0}#results table{font:14px/1.4 var(--mono)}#results td,#results th{padding:8px 12px}#raw{max-height:415px;overflow:auto;background:#102d34;color:#def1ef;padding:14px 0;white-space:pre;font:13px/1.7 var(--mono);scrollbar-color:#779794 #143a3e}#raw div{width:max-content;min-width:100%;padding:0 18px 0 0}#raw i{position:sticky;left:0;display:inline-block;width:58px;padding-right:12px;text-align:right;font-style:normal;color:#9cbbb8;background:#102d34;user-select:none;border-right:1px solid #486361;margin-right:13px}#raw .hit,#raw .hit i{background:#ffe6bb;color:#592d0d}.filter{margin-top:13px}footer{border-top:1px solid var(--edge);padding:20px 0 36px;color:var(--mut);font-size:13px;overflow-wrap:anywhere}.cmd{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}.jumplabel{font-size:14px;color:var(--mut)}.mobile{display:none}
+@media(max-width:740px){nav,main{padding-left:15px;padding-right:15px}header{padding:19px}header p{font-size:16px}h2{font-size:21px}.metrics{flex-wrap:nowrap;gap:8px}.metrics div{display:block;font-size:12px}.metrics div+div{padding-left:10px}.metrics b{display:block;font-size:24px}.bars{padding:14px}.pair{grid-template-columns:1fr}.track span{font-size:12px}.tools,label{font-size:13px}.mobile{display:block}.scroll th,.scroll td{padding:8px 9px}nav b{display:none}nav{gap:7px}nav a,nav button{font-size:13px}section{margin:26px 0}.filter input{width:135px}.tools select{min-width:100px}}
+@page{size:A4;margin:13mm}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}nav,#detail,#original,.mobile,button:not(.jump),.jumplabel{display:none}body{background:white;font-size:13px}main{padding:0}header{padding:20px}h1{font-size:25px}h2{font-size:19px}header p,header .boundary{font-size:14px}.metrics b{font-size:23px}.metrics div{font-size:13px}td,th{font-size:13px;padding:6px 8px}.jump{font-size:13px;text-decoration:none}.scroll{overflow:visible}section{margin:18px 0}.box,.callout,li,footer{break-inside:avoid}.note{font-size:12px}#evidence{break-before:page}.track span{font-size:14px}.pair p{font-size:13px}footer{padding:12px 0}}
+@media print{.bars{padding:12px}.box{margin-top:10px}.callout{font-size:12px;line-height:1.6;margin-top:9px}.cmd{font-size:12px}#evidence{margin-top:0}#next li{font-size:12px;line-height:1.6;padding:3px 0}.note{font-size:12px;line-height:1.55}footer{font-size:11px;padding:8px 0}footer a{display:none}h2{margin-bottom:6px}.track{margin:8px 0}.track span{padding:5px}.pair p,.pair b{font-size:12px}.metrics div{white-space:nowrap}}
+</style></head>
+<body id="top">
+<nav><b>昇腾算子专项　/　MegaMoE</b><a href="#summary">配置统计</a><a href="#evidence">关键证据</a><a href="#detail">筛选明细</a><a href="#original">完整回显</a><button id="print">打印摘要</button></nav>
+<main><header>
+<div class="kicker">BLADE 18　/　UBPU 1　·　2026-12-18</div>
+<h1>UBMEM 接力写模式配置核查报告</h1>
+<p><strong>已确认存在接力写配置。</strong> Slot 18、UBPU 1 本次回显的 253 条有效记录中，180 条启用了接力写，均位于 IOU 2。IOU 1 已查询的 10 条有效记录均为非接力写。</p>
+<p class="boundary">尚未确认发生错算的 Combine 写请求命中了哪条记录。仅凭这些配置，不能认定接力模式导致了 Ready 先于数据可见。</p>
+<div class="metrics"><div><b>253</b>有效记录</div><div><b class="on">180</b>接力写</div><div><b>73</b>非接力写</div><div><b>105</b>不同接力目标</div></div></header>
+<section id="summary"><h2><span class="num">01</span>哪些表项启用了接力写？</h2>
+<p>按所提供的《podmanager接力模式配置.md》判读。先保留 <code>Valid = 1</code>，再看 <code>Flag</code> 的 bit1（WR_DELAY_COMP）。<b>bit1 为 0 表示接力写，为 1 表示非接力写。</b>下表按 IOU、MAR 和 Flag 分组。</p>
+<div class="box scroll"><table><thead><tr><th>IOU</th><th>MAR</th><th>有效 EntryId</th><th>Flag</th><th>bit1</th><th>写模式</th><th>记录数</th><th>首条原文</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>0</td><td>0xf</td><td>1</td><td><span class="cool">非接力写</span></td><td>2</td><td><button class="jump" data-n="26">L26</button></td></tr><tr><td>1</td><td>0</td><td>1–2</td><td>0xe</td><td>1</td><td><span class="cool">非接力写</span></td><td>4</td><td><button class="jump" data-n="30">L30</button></td></tr><tr><td>2</td><td>0</td><td>0–31</td><td>0xe</td><td>1</td><td><span class="cool">非接力写</span></td><td>63</td><td><button class="jump" data-n="43">L43</button></td></tr><tr><td>2</td><td>0</td><td>32–63</td><td>0x0</td><td>0</td><td><span class="hot tag">接力写</span></td><td>64</td><td><button class="jump" data-n="171">L171</button></td></tr><tr><td>2</td><td>1</td><td>0–11</td><td>0x10</td><td>0</td><td><span class="hot tag">接力写</span></td><td>12</td><td><button class="jump" data-n="304">L304</button></td></tr><tr><td>2</td><td>1</td><td>12–63</td><td>0x0</td><td>0</td><td><span class="hot tag">接力写</span></td><td>104</td><td><button class="jump" data-n="352">L352</button></td></tr><tr><td>1</td><td>1</td><td>0–1</td><td>0xf</td><td>1</td><td><span class="cool">非接力写</span></td><td>4</td><td><button class="jump" data-n="565">L565</button></td></tr></tbody></table></div>
+<p class="note">本次共查询 780 条 Block 记录，剔除 527 条无效记录。每个有效 Block 计一条，同一 Entry 可有多个有效 Block。IOU 1 / MAR 0 只查了 Entry 0–2，其余三组查了 0–63。点击行号可跳转到原文。</p>
+<p class="note">其中 <code>0x0</code> 有 168 条，<code>0x10</code> 有 12 条。两者 bit1 均为 0，后者还置位了 bit4（SO 强保序）。<code>0xe</code> 和 <code>0xf</code> 的 bit1 均为 1，分别为多路径和单路径。</p>
+</section>
+<section id="evidence"><h2><span class="num">02</span>同一个 IOU 上为什么有两种判读结果？</h2>
+<p>IOU 2 / MAR 0 的有效记录在 Entry 31 和 32 之间发生变化。两侧的 bit0 均为 0，按指导都属于多路径，写接力配置却不同。</p>
+<div class="box bars"><div class="cmd">display vbussw ub-memory-decoder information slot 18 ubpu 1 iou 2 mar 0 entry 0 to 63</div>
+<div class="track"><span>Entry 0–31 · 非接力</span><span>Entry 32–63 · 接力</span></div>
+<div class="pair"><div><b>Decoder 0　/　63 条有效记录</b><p>Flag 0xe　·　DstCNA 0x403a 至 0x47ea</p></div><div><b>Decoder 1　/　64 条有效记录</b><p>Flag 0x0　·　DstCNA 0x001a 至 0x07ea</p></div></div></div>
+<div class="box scroll"><table><thead><tr><th>原文行</th><th>EntryId</th><th>BlockId</th><th>HpaLow</th><th>Flag</th><th>DstCNA</th><th>判读</th></tr></thead><tbody><tr><td><button class="jump" data-n="167">L167</button></td><td>31</td><td>0</td><td>0x27c000000000</td><td>0xe</td><td>0x47ea</td><td><span class="cool">非接力写</span></td></tr><tr><td><button class="jump" data-n="171">L171</button></td><td>32</td><td>0</td><td>0x400000000000</td><td>0x0</td><td>0x001a</td><td><span class="hot tag">接力写</span></td></tr><tr><td><button class="jump" data-n="172">L172</button></td><td>32</td><td>1</td><td>0x402000000000</td><td>0x0</td><td>0x003a</td><td><span class="hot tag">接力写</span></td></tr><tr><td><button class="jump" data-n="296">L296</button></td><td>63</td><td>1</td><td>0x47e000000000</td><td>0x0</td><td>0x07ea</td><td><span class="hot tag">接力写</span></td></tr></tbody></table></div>
+<p class="note">上表为有效原始行的字段摘录。两组地址仅列出最小值和最大值，区间内并非每个地址都出现。目标地址前缀本身不能确定机柜或 SuperPod 归属。</p>
+<div class="callout"><b>为什么 180 条接力记录只有 105 个目标地址？</b>　MAR 0 的 64 条接力映射在 MAR 1 也出现过。两组合计有 104 个不同的目标地址（Flag 均为 <code>0x0</code>），另有 12 条 <code>0x10</code> 记录都指向同一个 <code>0x4a0f</code>。这些数字不能当作端口数、NPU 数或业务流量占比。</div>
+</section>
+<section id="next"><h2><span class="num">03</span>如何判断故障流量是否走了接力写？</h2>
+<ol><li><b>核对通信两端。</b> 取得出错 Rank 对应的刀片、UBPU、IOU、物理 SuperPod ID 和目标卡 PrimaryCNA。文件开头仅列出了 Slot 18 的 16 个本地 IOU 地址。</li>
+<li><b>定位实际表项。</b> 在发送端按实际使用的 IOU 和 MAR，分别将数据与 Ready 的写入地址换算到 HPA，核对 HpaLow–HpaHigh、DstCNA 和 Flag。需要时补查 IOU 1 / MAR 0 的 Entry 3–63。</li>
+<li><b>验证是否存在因果关系。</b> 若命中接力写表项，再由研发在相同路径和负载下对比接力开关前后的复现率，核对写应答（ACK）、MTE3 流水屏障放行、Ready 可见及数据可读的先后顺序。</li></ol>
+</section>
+<section id="detail"><div class="row"><h2><span class="num">04</span>有效记录明细</h2><button id="csv">下载筛选结果 CSV</button></div>
+<div class="tools filter"><label>IOU<select id="iou"><option value="">全部</option><option>1</option><option>2</option></select></label><label>MAR<select id="mar"><option value="">全部</option><option>0</option><option>1</option></select></label><label>写模式<select id="mode"><option value="">全部</option><option>接力写</option><option>非接力写</option></select></label><label>DstCNA<input id="cna" type="search" placeholder="如 0x001a"></label><button id="reset">重置</button></div>
+<div class="note" id="tally" role="status"></div>
+<div class="box scroll" id="results"><table><thead><tr><th>行号</th><th>IOU</th><th>MAR</th><th>Entry</th><th>Block</th><th>DstCNA</th><th>Flag</th><th>写模式</th><th>HpaLow</th><th>HpaHigh</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section id="original"><div class="row"><h2><span class="num">05</span>完整原始查询回显</h2><button id="download">下载原始 info.txt</button></div>
+<p class="note">保留 5 条查询命令、全部表头、有效及无效记录。左侧行号仅供报告定位。原始文件含设备标识，按内部资料使用。</p>
+<div class="tools filter"><select aria-label="跳至查询" id="cmd"><option value="1">L1　IOU 与 PrimaryCNA</option><option value="22">L22　IOU 1 / MAR 0</option><option value="39">L39　IOU 2 / MAR 0</option><option value="300">L300　IOU 2 / MAR 1</option><option value="561">L561　IOU 1 / MAR 1</option></select><label>行号<input type="number" min="1" max="822" id="line" value="1"></label><button id="go">跳转</button><button id="back">返回查看处</button></div>
+<div class="box" id="raw" tabindex="0" aria-label="info.txt 原始回显">[~Blade18-npu1-ubm-diagnose]display vbuss iou information
+------------------------------------------------------------------------------------------------------------------------------------
+SlotId    UbpuId   IouId    BusControllerEID  GUID                                      UPI       PrimaryCNA  UbpuType  IouStatus
+------------------------------------------------------------------------------------------------------------------------------------
+18        1        1        0x4400a           cc08-d80a-d-2-000000-fc7aa6971ecc0000     0x7480    0x400a      NPU       Normal
+18        1        2        0x4401a           cc08-d80a-d-2-000000-fc7aa6971ecc0080     0x7480    0x401a      NPU       Normal
+18        2        1        0x4402a           cc08-d80a-d-2-000000-0f7ba6971ecc0000     0x7482    0x402a      NPU       Normal
+18        2        2        0x4403a           cc08-d80a-d-2-000000-0f7ba6971ecc0080     0x7482    0x403a      NPU       Normal
+18        3        1        0x4404a           cc08-d80a-d-2-000000-8c503d971ecc0000     0x7484    0x404a      NPU       Normal
+18        3        2        0x4405a           cc08-d80a-d-2-000000-8c503d971ecc0080     0x7484    0x405a      NPU       Normal
+18        4        1        0x4406a           cc08-d80a-d-2-000000-c64f3d971ecc0000     0x7486    0x406a      NPU       Normal
+18        4        2        0x4407a           cc08-d80a-d-2-000000-c64f3d971ecc0080     0x7486    0x407a      NPU       Normal
+18        5        1        0x4408a           cc08-d80a-d-2-000000-8379a6971ecc0000     0x7488    0x408a      NPU       Normal
+18        5        2        0x4409a           cc08-d80a-d-2-000000-8379a6971ecc0080     0x7488    0x409a      NPU       Normal
+18        6        1        0x440aa           cc08-d80a-d-2-000000-a779a6971ecc0000     0x748a    0x40aa      NPU       Normal
+18        6        2        0x440ba           cc08-d80a-d-2-000000-a779a6971ecc0080     0x748a    0x40ba      NPU       Normal
+18        7        1        0x440ca           cc08-d80a-d-2-000000-28e8603fce880000     0x748c    0x40ca      NPU       Normal
+18        7        2        0x440da           cc08-d80a-d-2-000000-28e8603fce880080     0x748c    0x40da      NPU       Normal
+18        8        1        0x440ea           cc08-d80a-d-2-000000-0ae8603fce880000     0x748e    0x40ea      NPU       Normal
+18        8        2        0x440fa           cc08-d80a-d-2-000000-0ae8603fce880080     0x748e    0x40fa      NPU       Normal
+------------------------------------------------------------------------------------------------------------------------------------
+[~Blade18-npu1-ubm-diagnose]display vbussw ub-memory-decoder information slot 18 ubpu 1 iou 1 mar 0 entry 0 to 2
+------------------------------------------------------------------------------------------------------------------------------------
+EntryId DecoderId BlockId Valid HpaLow              HpaHigh             Flag        Lb  DstCNA      TokenId     UBA
+------------------------------------------------------------------------------------------------------------------------------------
+0       0         0       1     0x100000000000      0x101fffffffff      0xf         0   0x404a      0x1         0x0000028100000000
+0       0         1       1     0x102000000000      0x103fffffffff      0xf         0   0x40fa      0x1         0x0000028380000000
+0       0         2       0     -                   -                   -           -   -           -           -
+0       0         3       0     -                   -                   -           -   -           -           -
+1       1         0       1     0x200000000000      0x201fffffffff      0xe         0   0x402a      0x1         0x0000028080000000
+1       1         1       1     0x202000000000      0x203fffffffff      0xe         0   0x404a      0x1         0x0000028100000000
+1       1         2       0     -                   -                   -           -   -           -           -
+1       1         3       0     -                   -                   -           -   -           -           -
+2       1         0       1     0x204000000000      0x205fffffffff      0xe         0   0x406a      0x1         0x0000028180000000
+2       1         1       1     0x206000000000      0x207fffffffff      0xe         0   0x409a      0x1         0x0000028200000000
+2       1         2       0     -                   -                   -           -   -           -           -
+2       1         3       0     -                   -                   -           -   -           -           -
+------------------------------------------------------------------------------------------------------------------------------------
+[~Blade18-npu1-ubm-diagnose]display vbussw ub-memory-decoder information slot 18 ubpu 1 iou 2 mar 0 entry 0 to 63
+------------------------------------------------------------------------------------------------------------------------------------
+EntryId DecoderId BlockId Valid HpaLow              HpaHigh             Flag        Lb  DstCNA      TokenId     UBA
+------------------------------------------------------------------------------------------------------------------------------------
+0       0         0       1     0x200000000000      0x201fffffffff      0xe         0   0x403a      0x1         0x0000028080000000
+0       0         1       1     0x202000000000      0x203fffffffff      0xe         0   0x405a      0x1         0x0000028100000000
+0       0         2       0     -                   -                   -           -   -           -           -
+0       0         3       0     -                   -                   -           -   -           -           -
+1       0         0       1     0x204000000000      0x205fffffffff      0xe         0   0x407a      0x1         0x0000028180000000
+1       0         1       1     0x206000000000      0x207fffffffff      0xe         0   0x408a      0x1         0x0000028200000000
+1       0         2       0     -                   -                   -           -   -           -           -
+1       0         3       0     -                   -                   -           -   -           -           -
+2       0         0       1     0x208000000000      0x209fffffffff      0xe         0   0x40aa      0x1         0x0000028280000000
+2       0         1       1     0x20a000000000      0x20bfffffffff      0xe         0   0x40ca      0x1         0x0000028300000000
+2       0         2       0     -                   -                   -           -   -           -           -
+2       0         3       0     -                   -                   -           -   -           -           -
+3       0         0       1     0x20c000000000      0x20dfffffffff      0xe         0   0x40ea      0x1         0x0000028380000000
+3       0         1       1     0x20e000000000      0x20ffffffffff      0xe         0   0x411a      0x1         0x0000028400000000
+3       0         2       0     -                   -                   -           -   -           -           -
+3       0         3       0     -                   -                   -           -   -           -           -
+4       0         0       1     0x210000000000      0x211fffffffff      0xe         0   0x413a      0x1         0x0000028480000000
+4       0         1       1     0x212000000000      0x213fffffffff      0xe         0   0x415a      0x1         0x0000028500000000
+4       0         2       0     -                   -                   -           -   -           -           -
+4       0         3       0     -                   -                   -           -   -           -           -
+5       0         0       1     0x214000000000      0x215fffffffff      0xe         0   0x417a      0x1         0x0000028580000000
+5       0         1       1     0x216000000000      0x217fffffffff      0xe         0   0x418a      0x1         0x0000028600000000
+5       0         2       0     -                   -                   -           -   -           -           -
+5       0         3       0     -                   -                   -           -   -           -           -
+6       0         0       1     0x218000000000      0x219fffffffff      0xe         0   0x41aa      0x1         0x0000028680000000
+6       0         1       1     0x21a000000000      0x21bfffffffff      0xe         0   0x41ca      0x1         0x0000028700000000
+6       0         2       0     -                   -                   -           -   -           -           -
+6       0         3       0     -                   -                   -           -   -           -           -
+7       0         0       1     0x21c000000000      0x21dfffffffff      0xe         0   0x41ea      0x1         0x0000028780000000
+7       0         1       1     0x21e000000000      0x21ffffffffff      0xe         0   0x421a      0x1         0x0000028800000000
+7       0         2       0     -                   -                   -           -   -           -           -
+7       0         3       0     -                   -                   -           -   -           -           -
+8       0         0       1     0x220000000000      0x221fffffffff      0xe         0   0x423a      0x1         0x0000028880000000
+8       0         1       1     0x222000000000      0x223fffffffff      0xe         0   0x425a      0x1         0x0000028900000000
+8       0         2       0     -                   -                   -           -   -           -           -
+8       0         3       0     -                   -                   -           -   -           -           -
+9       0         0       1     0x224000000000      0x225fffffffff      0xe         0   0x427a      0x1         0x0000028980000000
+9       0         1       1     0x226000000000      0x227fffffffff      0xe         0   0x428a      0x1         0x0000028a00000000
+9       0         2       0     -                   -                   -           -   -           -           -
+9       0         3       0     -                   -                   -           -   -           -           -
+10      0         0       1     0x228000000000      0x229fffffffff      0xe         0   0x42aa      0x1         0x0000028a80000000
+10      0         1       1     0x22a000000000      0x22bfffffffff      0xe         0   0x42ca      0x1         0x0000028b00000000
+10      0         2       0     -                   -                   -           -   -           -           -
+10      0         3       0     -                   -                   -           -   -           -           -
+11      0         0       1     0x22c000000000      0x22dfffffffff      0xe         0   0x42ea      0x1         0x0000028b80000000
+11      0         1       1     0x22e000000000      0x22ffffffffff      0xe         0   0x431a      0x1         0x0000028c00000000
+11      0         2       0     -                   -                   -           -   -           -           -
+11      0         3       0     -                   -                   -           -   -           -           -
+12      0         0       1     0x230000000000      0x231fffffffff      0xe         0   0x433a      0x1         0x0000028c80000000
+12      0         1       1     0x232000000000      0x233fffffffff      0xe         0   0x435a      0x1         0x0000028d00000000
+12      0         2       0     -                   -                   -           -   -           -           -
+12      0         3       0     -                   -                   -           -   -           -           -
+13      0         0       1     0x234000000000      0x235fffffffff      0xe         0   0x437a      0x1         0x0000028d80000000
+13      0         1       1     0x236000000000      0x237fffffffff      0xe         0   0x438a      0x1         0x0000028e00000000
+13      0         2       0     -                   -                   -           -   -           -           -
+13      0         3       0     -                   -                   -           -   -           -           -
+14      0         0       1     0x238000000000      0x239fffffffff      0xe         0   0x43aa      0x1         0x0000028e80000000
+14      0         1       1     0x23a000000000      0x23bfffffffff      0xe         0   0x43ca      0x1         0x0000028f00000000
+14      0         2       0     -                   -                   -           -   -           -           -
+14      0         3       0     -                   -                   -           -   -           -           -
+15      0         0       1     0x23c000000000      0x23dfffffffff      0xe         0   0x43ea      0x1         0x0000028f80000000
+15      0         1       1     0x23e000000000      0x23ffffffffff      0xe         0   0x441a      0x1         0x0000029000000000
+15      0         2       0     -                   -                   -           -   -           -           -
+15      0         3       0     -                   -                   -           -   -           -           -
+16      0         0       1     0x240000000000      0x241fffffffff      0xe         0   0x443a      0x1         0x0000029080000000
+16      0         1       1     0x242000000000      0x243fffffffff      0xe         0   0x445a      0x1         0x0000029100000000
+16      0         2       0     -                   -                   -           -   -           -           -
+16      0         3       0     -                   -                   -           -   -           -           -
+17      0         0       1     0x244000000000      0x245fffffffff      0xe         0   0x447a      0x1         0x0000029180000000
+17      0         1       1     0x246000000000      0x247fffffffff      0xe         0   0x448a      0x1         0x0000029200000000
+17      0         2       0     -                   -                   -           -   -           -           -
+17      0         3       0     -                   -                   -           -   -           -           -
+18      0         0       1     0x248000000000      0x249fffffffff      0xe         0   0x44aa      0x1         0x0000029280000000
+18      0         1       1     0x24a000000000      0x24bfffffffff      0xe         0   0x44ca      0x1         0x0000029300000000
+18      0         2       0     -                   -                   -           -   -           -           -
+18      0         3       0     -                   -                   -           -   -           -           -
+19      0         0       1     0x24c000000000      0x24dfffffffff      0xe         0   0x44ea      0x1         0x0000029380000000
+19      0         1       1     0x24e000000000      0x24ffffffffff      0xe         0   0x451a      0x1         0x0000029400000000
+19      0         2       0     -                   -                   -           -   -           -           -
+19      0         3       0     -                   -                   -           -   -           -           -
+20      0         0       1     0x250000000000      0x251fffffffff      0xe         0   0x453a      0x1         0x0000029480000000
+20      0         1       1     0x252000000000      0x253fffffffff      0xe         0   0x455a      0x1         0x0000029500000000
+20      0         2       0     -                   -                   -           -   -           -           -
+20      0         3       0     -                   -                   -           -   -           -           -
+21      0         0       1     0x254000000000      0x255fffffffff      0xe         0   0x457a      0x1         0x0000029580000000
+21      0         1       1     0x256000000000      0x257fffffffff      0xe         0   0x458a      0x1         0x0000029600000000
+21      0         2       0     -                   -                   -           -   -           -           -
+21      0         3       0     -                   -                   -           -   -           -           -
+22      0         0       1     0x258000000000      0x259fffffffff      0xe         0   0x45aa      0x1         0x0000029680000000
+22      0         1       1     0x25a000000000      0x25bfffffffff      0xe         0   0x45ca      0x1         0x0000029700000000
+22      0         2       0     -                   -                   -           -   -           -           -
+22      0         3       0     -                   -                   -           -   -           -           -
+23      0         0       1     0x25c000000000      0x25dfffffffff      0xe         0   0x45ea      0x1         0x0000029780000000
+23      0         1       1     0x25e000000000      0x25ffffffffff      0xe         0   0x461a      0x1         0x0000029800000000
+23      0         2       0     -                   -                   -           -   -           -           -
+23      0         3       0     -                   -                   -           -   -           -           -
+24      0         0       1     0x260000000000      0x261fffffffff      0xe         0   0x463a      0x1         0x0000029880000000
+24      0         1       1     0x262000000000      0x263fffffffff      0xe         0   0x465a      0x1         0x0000029900000000
+24      0         2       0     -                   -                   -           -   -           -           -
+24      0         3       0     -                   -                   -           -   -           -           -
+25      0         0       1     0x264000000000      0x265fffffffff      0xe         0   0x467a      0x1         0x0000029980000000
+25      0         1       1     0x266000000000      0x267fffffffff      0xe         0   0x468a      0x1         0x0000029a00000000
+25      0         2       0     -                   -                   -           -   -           -           -
+25      0         3       0     -                   -                   -           -   -           -           -
+26      0         0       1     0x268000000000      0x269fffffffff      0xe         0   0x46aa      0x1         0x0000029a80000000
+26      0         1       1     0x26a000000000      0x26bfffffffff      0xe         0   0x46ca      0x1         0x0000029b00000000
+26      0         2       0     -                   -                   -           -   -           -           -
+26      0         3       0     -                   -                   -           -   -           -           -
+27      0         0       1     0x26c000000000      0x26dfffffffff      0xe         0   0x46ea      0x1         0x0000029b80000000
+27      0         1       1     0x26e000000000      0x26ffffffffff      0xe         0   0x471a      0x1         0x0000029c00000000
+27      0         2       0     -                   -                   -           -   -           -           -
+27      0         3       0     -                   -                   -           -   -           -           -
+28      0         0       1     0x270000000000      0x271fffffffff      0xe         0   0x473a      0x1         0x0000029c80000000
+28      0         1       1     0x272000000000      0x273fffffffff      0xe         0   0x475a      0x1         0x0000029d00000000
+28      0         2       0     -                   -                   -           -   -           -           -
+28      0         3       0     -                   -                   -           -   -           -           -
+29      0         0       1     0x274000000000      0x275fffffffff      0xe         0   0x477a      0x1         0x0000029d80000000
+29      0         1       1     0x276000000000      0x277fffffffff      0xe         0   0x478a      0x1         0x0000029e00000000
+29      0         2       0     -                   -                   -           -   -           -           -
+29      0         3       0     -                   -                   -           -   -           -           -
+30      0         0       1     0x278000000000      0x279fffffffff      0xe         0   0x47aa      0x1         0x0000029e80000000
+30      0         1       1     0x27a000000000      0x27bfffffffff      0xe         0   0x47ca      0x1         0x0000029f00000000
+30      0         2       0     -                   -                   -           -   -           -           -
+30      0         3       0     -                   -                   -           -   -           -           -
+31      0         0       1     0x27c000000000      0x27dfffffffff      0xe         0   0x47ea      0x1         0x0000029f80000000
+31      0         1       0     -                   -                   -           -   -           -           -
+31      0         2       0     -                   -                   -           -   -           -           -
+31      0         3       0     -                   -                   -           -   -           -           -
+32      1         0       1     0x400000000000      0x401fffffffff      0x0         0   0x001a      0x1         0x0000020000000000
+32      1         1       1     0x402000000000      0x403fffffffff      0x0         0   0x003a      0x1         0x0000020080000000
+32      1         2       0     -                   -                   -           -   -           -           -
+32      1         3       0     -                   -                   -           -   -           -           -
+33      1         0       1     0x404000000000      0x405fffffffff      0x0         0   0x005a      0x1         0x0000020100000000
+33      1         1       1     0x406000000000      0x407fffffffff      0x0         0   0x007a      0x1         0x0000020180000000
+33      1         2       0     -                   -                   -           -   -           -           -
+33      1         3       0     -                   -                   -           -   -           -           -
+34      1         0       1     0x408000000000      0x409fffffffff      0x0         0   0x008a      0x1         0x0000020200000000
+34      1         1       1     0x40a000000000      0x40bfffffffff      0x0         0   0x00aa      0x1         0x0000020280000000
+34      1         2       0     -                   -                   -           -   -           -           -
+34      1         3       0     -                   -                   -           -   -           -           -
+35      1         0       1     0x40c000000000      0x40dfffffffff      0x0         0   0x00ca      0x1         0x0000020300000000
+35      1         1       1     0x40e000000000      0x40ffffffffff      0x0         0   0x00ea      0x1         0x0000020380000000
+35      1         2       0     -                   -                   -           -   -           -           -
+35      1         3       0     -                   -                   -           -   -           -           -
+36      1         0       1     0x410000000000      0x411fffffffff      0x0         0   0x011a      0x1         0x0000020400000000
+36      1         1       1     0x412000000000      0x413fffffffff      0x0         0   0x013a      0x1         0x0000020480000000
+36      1         2       0     -                   -                   -           -   -           -           -
+36      1         3       0     -                   -                   -           -   -           -           -
+37      1         0       1     0x414000000000      0x415fffffffff      0x0         0   0x015a      0x1         0x0000020500000000
+37      1         1       1     0x416000000000      0x417fffffffff      0x0         0   0x017a      0x1         0x0000020580000000
+37      1         2       0     -                   -                   -           -   -           -           -
+37      1         3       0     -                   -                   -           -   -           -           -
+38      1         0       1     0x418000000000      0x419fffffffff      0x0         0   0x018a      0x1         0x0000020600000000
+38      1         1       1     0x41a000000000      0x41bfffffffff      0x0         0   0x01aa      0x1         0x0000020680000000
+38      1         2       0     -                   -                   -           -   -           -           -
+38      1         3       0     -                   -                   -           -   -           -           -
+39      1         0       1     0x41c000000000      0x41dfffffffff      0x0         0   0x01ca      0x1         0x0000020700000000
+39      1         1       1     0x41e000000000      0x41ffffffffff      0x0         0   0x01ea      0x1         0x0000020780000000
+39      1         2       0     -                   -                   -           -   -           -           -
+39      1         3       0     -                   -                   -           -   -           -           -
+40      1         0       1     0x420000000000      0x421fffffffff      0x0         0   0x021a      0x1         0x0000020800000000
+40      1         1       1     0x422000000000      0x423fffffffff      0x0         0   0x023a      0x1         0x0000020880000000
+40      1         2       0     -                   -                   -           -   -           -           -
+40      1         3       0     -                   -                   -           -   -           -           -
+41      1         0       1     0x424000000000      0x425fffffffff      0x0         0   0x025a      0x1         0x0000020900000000
+41      1         1       1     0x426000000000      0x427fffffffff      0x0         0   0x027a      0x1         0x0000020980000000
+41      1         2       0     -                   -                   -           -   -           -           -
+41      1         3       0     -                   -                   -           -   -           -           -
+42      1         0       1     0x428000000000      0x429fffffffff      0x0         0   0x028a      0x1         0x0000020a00000000
+42      1         1       1     0x42a000000000      0x42bfffffffff      0x0         0   0x02aa      0x1         0x0000020a80000000
+42      1         2       0     -                   -                   -           -   -           -           -
+42      1         3       0     -                   -                   -           -   -           -           -
+43      1         0       1     0x42c000000000      0x42dfffffffff      0x0         0   0x02ca      0x1         0x0000020b00000000
+43      1         1       1     0x42e000000000      0x42ffffffffff      0x0         0   0x02ea      0x1         0x0000020b80000000
+43      1         2       0     -                   -                   -           -   -           -           -
+43      1         3       0     -                   -                   -           -   -           -           -
+44      1         0       1     0x430000000000      0x431fffffffff      0x0         0   0x031a      0x1         0x0000020c00000000
+44      1         1       1     0x432000000000      0x433fffffffff      0x0         0   0x033a      0x1         0x0000020c80000000
+44      1         2       0     -                   -                   -           -   -           -           -
+44      1         3       0     -                   -                   -           -   -           -           -
+45      1         0       1     0x434000000000      0x435fffffffff      0x0         0   0x035a      0x1         0x0000020d00000000
+45      1         1       1     0x436000000000      0x437fffffffff      0x0         0   0x037a      0x1         0x0000020d80000000
+45      1         2       0     -                   -                   -           -   -           -           -
+45      1         3       0     -                   -                   -           -   -           -           -
+46      1         0       1     0x438000000000      0x439fffffffff      0x0         0   0x038a      0x1         0x0000020e00000000
+46      1         1       1     0x43a000000000      0x43bfffffffff      0x0         0   0x03aa      0x1         0x0000020e80000000
+46      1         2       0     -                   -                   -           -   -           -           -
+46      1         3       0     -                   -                   -           -   -           -           -
+47      1         0       1     0x43c000000000      0x43dfffffffff      0x0         0   0x03ca      0x1         0x0000020f00000000
+47      1         1       1     0x43e000000000      0x43ffffffffff      0x0         0   0x03ea      0x1         0x0000020f80000000
+47      1         2       0     -                   -                   -           -   -           -           -
+47      1         3       0     -                   -                   -           -   -           -           -
+48      1         0       1     0x440000000000      0x441fffffffff      0x0         0   0x041a      0x1         0x0000021000000000
+48      1         1       1     0x442000000000      0x443fffffffff      0x0         0   0x043a      0x1         0x0000021080000000
+48      1         2       0     -                   -                   -           -   -           -           -
+48      1         3       0     -                   -                   -           -   -           -           -
+49      1         0       1     0x444000000000      0x445fffffffff      0x0         0   0x045a      0x1         0x0000021100000000
+49      1         1       1     0x446000000000      0x447fffffffff      0x0         0   0x047a      0x1         0x0000021180000000
+49      1         2       0     -                   -                   -           -   -           -           -
+49      1         3       0     -                   -                   -           -   -           -           -
+50      1         0       1     0x448000000000      0x449fffffffff      0x0         0   0x048a      0x1         0x0000021200000000
+50      1         1       1     0x44a000000000      0x44bfffffffff      0x0         0   0x04aa      0x1         0x0000021280000000
+50      1         2       0     -                   -                   -           -   -           -           -
+50      1         3       0     -                   -                   -           -   -           -           -
+51      1         0       1     0x44c000000000      0x44dfffffffff      0x0         0   0x04ca      0x1         0x0000021300000000
+51      1         1       1     0x44e000000000      0x44ffffffffff      0x0         0   0x04ea      0x1         0x0000021380000000
+51      1         2       0     -                   -                   -           -   -           -           -
+51      1         3       0     -                   -                   -           -   -           -           -
+52      1         0       1     0x450000000000      0x451fffffffff      0x0         0   0x051a      0x1         0x0000021400000000
+52      1         1       1     0x452000000000      0x453fffffffff      0x0         0   0x053a      0x1         0x0000021480000000
+52      1         2       0     -                   -                   -           -   -           -           -
+52      1         3       0     -                   -                   -           -   -           -           -
+53      1         0       1     0x454000000000      0x455fffffffff      0x0         0   0x055a      0x1         0x0000021500000000
+53      1         1       1     0x456000000000      0x457fffffffff      0x0         0   0x057a      0x1         0x0000021580000000
+53      1         2       0     -                   -                   -           -   -           -           -
+53      1         3       0     -                   -                   -           -   -           -           -
+54      1         0       1     0x458000000000      0x459fffffffff      0x0         0   0x058a      0x1         0x0000021600000000
+54      1         1       1     0x45a000000000      0x45bfffffffff      0x0         0   0x05aa      0x1         0x0000021680000000
+54      1         2       0     -                   -                   -           -   -           -           -
+54      1         3       0     -                   -                   -           -   -           -           -
+55      1         0       1     0x45c000000000      0x45dfffffffff      0x0         0   0x05ca      0x1         0x0000021700000000
+55      1         1       1     0x45e000000000      0x45ffffffffff      0x0         0   0x05ea      0x1         0x0000021780000000
+55      1         2       0     -                   -                   -           -   -           -           -
+55      1         3       0     -                   -                   -           -   -           -           -
+56      1         0       1     0x460000000000      0x461fffffffff      0x0         0   0x061a      0x1         0x0000021800000000
+56      1         1       1     0x462000000000      0x463fffffffff      0x0         0   0x063a      0x1         0x0000021880000000
+56      1         2       0     -                   -                   -           -   -           -           -
+56      1         3       0     -                   -                   -           -   -           -           -
+57      1         0       1     0x464000000000      0x465fffffffff      0x0         0   0x065a      0x1         0x0000021900000000
+57      1         1       1     0x466000000000      0x467fffffffff      0x0         0   0x067a      0x1         0x0000021980000000
+57      1         2       0     -                   -                   -           -   -           -           -
+57      1         3       0     -                   -                   -           -   -           -           -
+58      1         0       1     0x468000000000      0x469fffffffff      0x0         0   0x068a      0x1         0x0000021a00000000
+58      1         1       1     0x46a000000000      0x46bfffffffff      0x0         0   0x06aa      0x1         0x0000021a80000000
+58      1         2       0     -                   -                   -           -   -           -           -
+58      1         3       0     -                   -                   -           -   -           -           -
+59      1         0       1     0x46c000000000      0x46dfffffffff      0x0         0   0x06ca      0x1         0x0000021b00000000
+59      1         1       1     0x46e000000000      0x46ffffffffff      0x0         0   0x06ea      0x1         0x0000021b80000000
+59      1         2       0     -                   -                   -           -   -           -           -
+59      1         3       0     -                   -                   -           -   -           -           -
+60      1         0       1     0x470000000000      0x471fffffffff      0x0         0   0x071a      0x1         0x0000021c00000000
+60      1         1       1     0x472000000000      0x473fffffffff      0x0         0   0x073a      0x1         0x0000021c80000000
+60      1         2       0     -                   -                   -           -   -           -           -
+60      1         3       0     -                   -                   -           -   -           -           -
+61      1         0       1     0x474000000000      0x475fffffffff      0x0         0   0x075a      0x1         0x0000021d00000000
+61      1         1       1     0x476000000000      0x477fffffffff      0x0         0   0x077a      0x1         0x0000021d80000000
+61      1         2       0     -                   -                   -           -   -           -           -
+61      1         3       0     -                   -                   -           -   -           -           -
+62      1         0       1     0x478000000000      0x479fffffffff      0x0         0   0x078a      0x1         0x0000021e00000000
+62      1         1       1     0x47a000000000      0x47bfffffffff      0x0         0   0x07aa      0x1         0x0000021e80000000
+62      1         2       0     -                   -                   -           -   -           -           -
+62      1         3       0     -                   -                   -           -   -           -           -
+63      1         0       1     0x47c000000000      0x47dfffffffff      0x0         0   0x07ca      0x1         0x0000021f00000000
+63      1         1       1     0x47e000000000      0x47ffffffffff      0x0         0   0x07ea      0x1         0x0000021f80000000
+63      1         2       0     -                   -                   -           -   -           -           -
+63      1         3       0     -                   -                   -           -   -           -           -
+------------------------------------------------------------------------------------------------------------------------------------
+[~Blade18-npu1-ubm-diagnose]display vbussw ub-memory-decoder information slot 18 ubpu 1 iou 2 mar 1 entry 0 to 63
+------------------------------------------------------------------------------------------------------------------------------------
+EntryId DecoderId BlockId Valid HpaLow              HpaHigh             Flag        Lb  DstCNA      TokenId     UBA
+------------------------------------------------------------------------------------------------------------------------------------
+0       0         0       1     0x180000000000      0x183fffffffff      0x10        0   0x4a0f      0x1         0x0000030000000000
+0       0         1       0     -                   -                   -           -   -           -           -
+0       0         2       0     -                   -                   -           -   -           -           -
+0       0         3       0     -                   -                   -           -   -           -           -
+1       0         0       1     0x184000000000      0x187fffffffff      0x10        0   0x4a0f      0x1         0x0000034000000000
+1       0         1       0     -                   -                   -           -   -           -           -
+1       0         2       0     -                   -                   -           -   -           -           -
+1       0         3       0     -                   -                   -           -   -           -           -
+2       0         0       1     0x188000000000      0x18bfffffffff      0x10        0   0x4a0f      0x1         0x0000038000000000
+2       0         1       0     -                   -                   -           -   -           -           -
+2       0         2       0     -                   -                   -           -   -           -           -
+2       0         3       0     -                   -                   -           -   -           -           -
+3       0         0       1     0x18c000000000      0x18ffffffffff      0x10        0   0x4a0f      0x1         0x000003c000000000
+3       0         1       0     -                   -                   -           -   -           -           -
+3       0         2       0     -                   -                   -           -   -           -           -
+3       0         3       0     -                   -                   -           -   -           -           -
+4       0         0       1     0x190000000000      0x193fffffffff      0x10        0   0x4a0f      0x1         0x0000040000000000
+4       0         1       0     -                   -                   -           -   -           -           -
+4       0         2       0     -                   -                   -           -   -           -           -
+4       0         3       0     -                   -                   -           -   -           -           -
+5       0         0       1     0x194000000000      0x197fffffffff      0x10        0   0x4a0f      0x1         0x0000044000000000
+5       0         1       0     -                   -                   -           -   -           -           -
+5       0         2       0     -                   -                   -           -   -           -           -
+5       0         3       0     -                   -                   -           -   -           -           -
+6       0         0       1     0x198000000000      0x19bfffffffff      0x10        0   0x4a0f      0x1         0x0000048000000000
+6       0         1       0     -                   -                   -           -   -           -           -
+6       0         2       0     -                   -                   -           -   -           -           -
+6       0         3       0     -                   -                   -           -   -           -           -
+7       0         0       1     0x19c000000000      0x19ffffffffff      0x10        0   0x4a0f      0x1         0x000004c000000000
+7       0         1       0     -                   -                   -           -   -           -           -
+7       0         2       0     -                   -                   -           -   -           -           -
+7       0         3       0     -                   -                   -           -   -           -           -
+8       0         0       1     0x1a0000000000      0x1a3fffffffff      0x10        0   0x4a0f      0x1         0x0000050000000000
+8       0         1       0     -                   -                   -           -   -           -           -
+8       0         2       0     -                   -                   -           -   -           -           -
+8       0         3       0     -                   -                   -           -   -           -           -
+9       0         0       1     0x1a4000000000      0x1a7fffffffff      0x10        0   0x4a0f      0x1         0x0000054000000000
+9       0         1       0     -                   -                   -           -   -           -           -
+9       0         2       0     -                   -                   -           -   -           -           -
+9       0         3       0     -                   -                   -           -   -           -           -
+10      0         0       1     0x1a8000000000      0x1abfffffffff      0x10        0   0x4a0f      0x1         0x0000058000000000
+10      0         1       0     -                   -                   -           -   -           -           -
+10      0         2       0     -                   -                   -           -   -           -           -
+10      0         3       0     -                   -                   -           -   -           -           -
+11      0         0       1     0x1ac000000000      0x1affffffffff      0x10        0   0x4a0f      0x1         0x000005c000000000
+11      0         1       0     -                   -                   -           -   -           -           -
+11      0         2       0     -                   -                   -           -   -           -           -
+11      0         3       0     -                   -                   -           -   -           -           -
+12      1         0       1     0x400000000000      0x401fffffffff      0x0         0   0x001a      0x1         0x0000020000000000
+12      1         1       1     0x402000000000      0x403fffffffff      0x0         0   0x003a      0x1         0x0000020080000000
+12      1         2       0     -                   -                   -           -   -           -           -
+12      1         3       0     -                   -                   -           -   -           -           -
+13      1         0       1     0x404000000000      0x405fffffffff      0x0         0   0x005a      0x1         0x0000020100000000
+13      1         1       1     0x406000000000      0x407fffffffff      0x0         0   0x007a      0x1         0x0000020180000000
+13      1         2       0     -                   -                   -           -   -           -           -
+13      1         3       0     -                   -                   -           -   -           -           -
+14      1         0       1     0x408000000000      0x409fffffffff      0x0         0   0x008a      0x1         0x0000020200000000
+14      1         1       1     0x40a000000000      0x40bfffffffff      0x0         0   0x00aa      0x1         0x0000020280000000
+14      1         2       0     -                   -                   -           -   -           -           -
+14      1         3       0     -                   -                   -           -   -           -           -
+15      1         0       1     0x40c000000000      0x40dfffffffff      0x0         0   0x00ca      0x1         0x0000020300000000
+15      1         1       1     0x40e000000000      0x40ffffffffff      0x0         0   0x00ea      0x1         0x0000020380000000
+15      1         2       0     -                   -                   -           -   -           -           -
+15      1         3       0     -                   -                   -           -   -           -           -
+16      1         0       1     0x410000000000      0x411fffffffff      0x0         0   0x011a      0x1         0x0000020400000000
+16      1         1       1     0x412000000000      0x413fffffffff      0x0         0   0x013a      0x1         0x0000020480000000
+16      1         2       0     -                   -                   -           -   -           -           -
+16      1         3       0     -                   -                   -           -   -           -           -
+17      1         0       1     0x414000000000      0x415fffffffff      0x0         0   0x015a      0x1         0x0000020500000000
+17      1         1       1     0x416000000000      0x417fffffffff      0x0         0   0x017a      0x1         0x0000020580000000
+17      1         2       0     -                   -                   -           -   -           -           -
+17      1         3       0     -                   -                   -           -   -           -           -
+18      1         0       1     0x418000000000      0x419fffffffff      0x0         0   0x018a      0x1         0x0000020600000000
+18      1         1       1     0x41a000000000      0x41bfffffffff      0x0         0   0x01aa      0x1         0x0000020680000000
+18      1         2       0     -                   -                   -           -   -           -           -
+18      1         3       0     -                   -                   -           -   -           -           -
+19      1         0       1     0x41c000000000      0x41dfffffffff      0x0         0   0x01ca      0x1         0x0000020700000000
+19      1         1       1     0x41e000000000      0x41ffffffffff      0x0         0   0x01ea      0x1         0x0000020780000000
+19      1         2       0     -                   -                   -           -   -           -           -
+19      1         3       0     -                   -                   -           -   -           -           -
+20      1         0       1     0x420000000000      0x421fffffffff      0x0         0   0x021a      0x1         0x0000020800000000
+20      1         1       1     0x422000000000      0x423fffffffff      0x0         0   0x023a      0x1         0x0000020880000000
+20      1         2       0     -                   -                   -           -   -           -           -
+20      1         3       0     -                   -                   -           -   -           -           -
+21      1         0       1     0x424000000000      0x425fffffffff      0x0         0   0x025a      0x1         0x0000020900000000
+21      1         1       1     0x426000000000      0x427fffffffff      0x0         0   0x027a      0x1         0x0000020980000000
+21      1         2       0     -                   -                   -           -   -           -           -
+21      1         3       0     -                   -                   -           -   -           -           -
+22      1         0       1     0x428000000000      0x429fffffffff      0x0         0   0x028a      0x1         0x0000020a00000000
+22      1         1       1     0x42a000000000      0x42bfffffffff      0x0         0   0x02aa      0x1         0x0000020a80000000
+22      1         2       0     -                   -                   -           -   -           -           -
+22      1         3       0     -                   -                   -           -   -           -           -
+23      1         0       1     0x42c000000000      0x42dfffffffff      0x0         0   0x02ca      0x1         0x0000020b00000000
+23      1         1       1     0x42e000000000      0x42ffffffffff      0x0         0   0x02ea      0x1         0x0000020b80000000
+23      1         2       0     -                   -                   -           -   -           -           -
+23      1         3       0     -                   -                   -           -   -           -           -
+24      1         0       1     0x430000000000      0x431fffffffff      0x0         0   0x031a      0x1         0x0000020c00000000
+24      1         1       1     0x432000000000      0x433fffffffff      0x0         0   0x033a      0x1         0x0000020c80000000
+24      1         2       0     -                   -                   -           -   -           -           -
+24      1         3       0     -                   -                   -           -   -           -           -
+25      1         0       1     0x434000000000      0x435fffffffff      0x0         0   0x035a      0x1         0x0000020d00000000
+25      1         1       1     0x436000000000      0x437fffffffff      0x0         0   0x037a      0x1         0x0000020d80000000
+25      1         2       0     -                   -                   -           -   -           -           -
+25      1         3       0     -                   -                   -           -   -           -           -
+26      1         0       1     0x438000000000      0x439fffffffff      0x0         0   0x038a      0x1         0x0000020e00000000
+26      1         1       1     0x43a000000000      0x43bfffffffff      0x0         0   0x03aa      0x1         0x0000020e80000000
+26      1         2       0     -                   -                   -           -   -           -           -
+26      1         3       0     -                   -                   -           -   -           -           -
+27      1         0       1     0x43c000000000      0x43dfffffffff      0x0         0   0x03ca      0x1         0x0000020f00000000
+27      1         1       1     0x43e000000000      0x43ffffffffff      0x0         0   0x03ea      0x1         0x0000020f80000000
+27      1         2       0     -                   -                   -           -   -           -           -
+27      1         3       0     -                   -                   -           -   -           -           -
+28      1         0       1     0x440000000000      0x441fffffffff      0x0         0   0x041a      0x1         0x0000021000000000
+28      1         1       1     0x442000000000      0x443fffffffff      0x0         0   0x043a      0x1         0x0000021080000000
+28      1         2       0     -                   -                   -           -   -           -           -
+28      1         3       0     -                   -                   -           -   -           -           -
+29      1         0       1     0x444000000000      0x445fffffffff      0x0         0   0x045a      0x1         0x0000021100000000
+29      1         1       1     0x446000000000      0x447fffffffff      0x0         0   0x047a      0x1         0x0000021180000000
+29      1         2       0     -                   -                   -           -   -           -           -
+29      1         3       0     -                   -                   -           -   -           -           -
+30      1         0       1     0x448000000000      0x449fffffffff      0x0         0   0x048a      0x1         0x0000021200000000
+30      1         1       1     0x44a000000000      0x44bfffffffff      0x0         0   0x04aa      0x1         0x0000021280000000
+30      1         2       0     -                   -                   -           -   -           -           -
+30      1         3       0     -                   -                   -           -   -           -           -
+31      1         0       1     0x44c000000000      0x44dfffffffff      0x0         0   0x04ca      0x1         0x0000021300000000
+31      1         1       1     0x44e000000000      0x44ffffffffff      0x0         0   0x04ea      0x1         0x0000021380000000
+31      1         2       0     -                   -                   -           -   -           -           -
+31      1         3       0     -                   -                   -           -   -           -           -
+32      1         0       1     0x450000000000      0x451fffffffff      0x0         0   0x051a      0x1         0x0000021400000000
+32      1         1       1     0x452000000000      0x453fffffffff      0x0         0   0x053a      0x1         0x0000021480000000
+32      1         2       0     -                   -                   -           -   -           -           -
+32      1         3       0     -                   -                   -           -   -           -           -
+33      1         0       1     0x454000000000      0x455fffffffff      0x0         0   0x055a      0x1         0x0000021500000000
+33      1         1       1     0x456000000000      0x457fffffffff      0x0         0   0x057a      0x1         0x0000021580000000
+33      1         2       0     -                   -                   -           -   -           -           -
+33      1         3       0     -                   -                   -           -   -           -           -
+34      1         0       1     0x458000000000      0x459fffffffff      0x0         0   0x058a      0x1         0x0000021600000000
+34      1         1       1     0x45a000000000      0x45bfffffffff      0x0         0   0x05aa      0x1         0x0000021680000000
+34      1         2       0     -                   -                   -           -   -           -           -
+34      1         3       0     -                   -                   -           -   -           -           -
+35      1         0       1     0x45c000000000      0x45dfffffffff      0x0         0   0x05ca      0x1         0x0000021700000000
+35      1         1       1     0x45e000000000      0x45ffffffffff      0x0         0   0x05ea      0x1         0x0000021780000000
+35      1         2       0     -                   -                   -           -   -           -           -
+35      1         3       0     -                   -                   -           -   -           -           -
+36      1         0       1     0x460000000000      0x461fffffffff      0x0         0   0x061a      0x1         0x0000021800000000
+36      1         1       1     0x462000000000      0x463fffffffff      0x0         0   0x063a      0x1         0x0000021880000000
+36      1         2       0     -                   -                   -           -   -           -           -
+36      1         3       0     -                   -                   -           -   -           -           -
+37      1         0       1     0x464000000000      0x465fffffffff      0x0         0   0x065a      0x1         0x0000021900000000
+37      1         1       1     0x466000000000      0x467fffffffff      0x0         0   0x067a      0x1         0x0000021980000000
+37      1         2       0     -                   -                   -           -   -           -           -
+37      1         3       0     -                   -                   -           -   -           -           -
+38      1         0       1     0x468000000000      0x469fffffffff      0x0         0   0x068a      0x1         0x0000021a00000000
+38      1         1       1     0x46a000000000      0x46bfffffffff      0x0         0   0x06aa      0x1         0x0000021a80000000
+38      1         2       0     -                   -                   -           -   -           -           -
+38      1         3       0     -                   -                   -           -   -           -           -
+39      1         0       1     0x46c000000000      0x46dfffffffff      0x0         0   0x06ca      0x1         0x0000021b00000000
+39      1         1       1     0x46e000000000      0x46ffffffffff      0x0         0   0x06ea      0x1         0x0000021b80000000
+39      1         2       0     -                   -                   -           -   -           -           -
+39      1         3       0     -                   -                   -           -   -           -           -
+40      1         0       1     0x470000000000      0x471fffffffff      0x0         0   0x071a      0x1         0x0000021c00000000
+40      1         1       1     0x472000000000      0x473fffffffff      0x0         0   0x073a      0x1         0x0000021c80000000
+40      1         2       0     -                   -                   -           -   -           -           -
+40      1         3       0     -                   -                   -           -   -           -           -
+41      1         0       1     0x474000000000      0x475fffffffff      0x0         0   0x075a      0x1         0x0000021d00000000
+41      1         1       1     0x476000000000      0x477fffffffff      0x0         0   0x077a      0x1         0x0000021d80000000
+41      1         2       0     -                   -                   -           -   -           -           -
+41      1         3       0     -                   -                   -           -   -           -           -
+42      1         0       1     0x478000000000      0x479fffffffff      0x0         0   0x078a      0x1         0x0000021e00000000
+42      1         1       1     0x47a000000000      0x47bfffffffff      0x0         0   0x07aa      0x1         0x0000021e80000000
+42      1         2       0     -                   -                   -           -   -           -           -
+42      1         3       0     -                   -                   -           -   -           -           -
+43      1         0       1     0x47c000000000      0x47dfffffffff      0x0         0   0x07ca      0x1         0x0000021f00000000
+43      1         1       1     0x47e000000000      0x47ffffffffff      0x0         0   0x07ea      0x1         0x0000021f80000000
+43      1         2       0     -                   -                   -           -   -           -           -
+43      1         3       0     -                   -                   -           -   -           -           -
+44      1         0       1     0x480000000000      0x481fffffffff      0x0         0   0x101a      0x1         0x0000022000000000
+44      1         1       1     0x482000000000      0x483fffffffff      0x0         0   0x103a      0x1         0x0000022080000000
+44      1         2       0     -                   -                   -           -   -           -           -
+44      1         3       0     -                   -                   -           -   -           -           -
+45      1         0       1     0x484000000000      0x485fffffffff      0x0         0   0x105a      0x1         0x0000022100000000
+45      1         1       1     0x486000000000      0x487fffffffff      0x0         0   0x107a      0x1         0x0000022180000000
+45      1         2       0     -                   -                   -           -   -           -           -
+45      1         3       0     -                   -                   -           -   -           -           -
+46      1         0       1     0x488000000000      0x489fffffffff      0x0         0   0x108a      0x1         0x0000022200000000
+46      1         1       1     0x48a000000000      0x48bfffffffff      0x0         0   0x10aa      0x1         0x0000022280000000
+46      1         2       0     -                   -                   -           -   -           -           -
+46      1         3       0     -                   -                   -           -   -           -           -
+47      1         0       1     0x48c000000000      0x48dfffffffff      0x0         0   0x10ca      0x1         0x0000022300000000
+47      1         1       1     0x48e000000000      0x48ffffffffff      0x0         0   0x10ea      0x1         0x0000022380000000
+47      1         2       0     -                   -                   -           -   -           -           -
+47      1         3       0     -                   -                   -           -   -           -           -
+48      1         0       1     0x490000000000      0x491fffffffff      0x0         0   0x111a      0x1         0x0000022400000000
+48      1         1       1     0x492000000000      0x493fffffffff      0x0         0   0x113a      0x1         0x0000022480000000
+48      1         2       0     -                   -                   -           -   -           -           -
+48      1         3       0     -                   -                   -           -   -           -           -
+49      1         0       1     0x494000000000      0x495fffffffff      0x0         0   0x115a      0x1         0x0000022500000000
+49      1         1       1     0x496000000000      0x497fffffffff      0x0         0   0x117a      0x1         0x0000022580000000
+49      1         2       0     -                   -                   -           -   -           -           -
+49      1         3       0     -                   -                   -           -   -           -           -
+50      1         0       1     0x498000000000      0x499fffffffff      0x0         0   0x118a      0x1         0x0000022600000000
+50      1         1       1     0x49a000000000      0x49bfffffffff      0x0         0   0x11aa      0x1         0x0000022680000000
+50      1         2       0     -                   -                   -           -   -           -           -
+50      1         3       0     -                   -                   -           -   -           -           -
+51      1         0       1     0x49c000000000      0x49dfffffffff      0x0         0   0x11ca      0x1         0x0000022700000000
+51      1         1       1     0x49e000000000      0x49ffffffffff      0x0         0   0x11ea      0x1         0x0000022780000000
+51      1         2       0     -                   -                   -           -   -           -           -
+51      1         3       0     -                   -                   -           -   -           -           -
+52      1         0       1     0x4a0000000000      0x4a1fffffffff      0x0         0   0x121a      0x1         0x0000022800000000
+52      1         1       1     0x4a2000000000      0x4a3fffffffff      0x0         0   0x123a      0x1         0x0000022880000000
+52      1         2       0     -                   -                   -           -   -           -           -
+52      1         3       0     -                   -                   -           -   -           -           -
+53      1         0       1     0x4a4000000000      0x4a5fffffffff      0x0         0   0x125a      0x1         0x0000022900000000
+53      1         1       1     0x4a6000000000      0x4a7fffffffff      0x0         0   0x127a      0x1         0x0000022980000000
+53      1         2       0     -                   -                   -           -   -           -           -
+53      1         3       0     -                   -                   -           -   -           -           -
+54      1         0       1     0x4a8000000000      0x4a9fffffffff      0x0         0   0x128a      0x1         0x0000022a00000000
+54      1         1       1     0x4aa000000000      0x4abfffffffff      0x0         0   0x12aa      0x1         0x0000022a80000000
+54      1         2       0     -                   -                   -           -   -           -           -
+54      1         3       0     -                   -                   -           -   -           -           -
+55      1         0       1     0x4ac000000000      0x4adfffffffff      0x0         0   0x12ca      0x1         0x0000022b00000000
+55      1         1       1     0x4ae000000000      0x4affffffffff      0x0         0   0x12ea      0x1         0x0000022b80000000
+55      1         2       0     -                   -                   -           -   -           -           -
+55      1         3       0     -                   -                   -           -   -           -           -
+56      1         0       1     0x4b0000000000      0x4b1fffffffff      0x0         0   0x131a      0x1         0x0000022c00000000
+56      1         1       1     0x4b2000000000      0x4b3fffffffff      0x0         0   0x133a      0x1         0x0000022c80000000
+56      1         2       0     -                   -                   -           -   -           -           -
+56      1         3       0     -                   -                   -           -   -           -           -
+57      1         0       1     0x4b4000000000      0x4b5fffffffff      0x0         0   0x135a      0x1         0x0000022d00000000
+57      1         1       1     0x4b6000000000      0x4b7fffffffff      0x0         0   0x137a      0x1         0x0000022d80000000
+57      1         2       0     -                   -                   -           -   -           -           -
+57      1         3       0     -                   -                   -           -   -           -           -
+58      1         0       1     0x4b8000000000      0x4b9fffffffff      0x0         0   0x138a      0x1         0x0000022e00000000
+58      1         1       1     0x4ba000000000      0x4bbfffffffff      0x0         0   0x13aa      0x1         0x0000022e80000000
+58      1         2       0     -                   -                   -           -   -           -           -
+58      1         3       0     -                   -                   -           -   -           -           -
+59      1         0       1     0x4bc000000000      0x4bdfffffffff      0x0         0   0x13ca      0x1         0x0000022f00000000
+59      1         1       1     0x4be000000000      0x4bffffffffff      0x0         0   0x13ea      0x1         0x0000022f80000000
+59      1         2       0     -                   -                   -           -   -           -           -
+59      1         3       0     -                   -                   -           -   -           -           -
+60      1         0       1     0x4c0000000000      0x4c1fffffffff      0x0         0   0x141a      0x1         0x0000023000000000
+60      1         1       1     0x4c2000000000      0x4c3fffffffff      0x0         0   0x143a      0x1         0x0000023080000000
+60      1         2       0     -                   -                   -           -   -           -           -
+60      1         3       0     -                   -                   -           -   -           -           -
+61      1         0       1     0x4c4000000000      0x4c5fffffffff      0x0         0   0x145a      0x1         0x0000023100000000
+61      1         1       1     0x4c6000000000      0x4c7fffffffff      0x0         0   0x147a      0x1         0x0000023180000000
+61      1         2       0     -                   -                   -           -   -           -           -
+61      1         3       0     -                   -                   -           -   -           -           -
+62      1         0       1     0x4c8000000000      0x4c9fffffffff      0x0         0   0x148a      0x1         0x0000023200000000
+62      1         1       1     0x4ca000000000      0x4cbfffffffff      0x0         0   0x14aa      0x1         0x0000023280000000
+62      1         2       0     -                   -                   -           -   -           -           -
+62      1         3       0     -                   -                   -           -   -           -           -
+63      1         0       1     0x4cc000000000      0x4cdfffffffff      0x0         0   0x14ca      0x1         0x0000023300000000
+63      1         1       1     0x4ce000000000      0x4cffffffffff      0x0         0   0x14ea      0x1         0x0000023380000000
+63      1         2       0     -                   -                   -           -   -           -           -
+63      1         3       0     -                   -                   -           -   -           -           -
+------------------------------------------------------------------------------------------------------------------------------------
+[~Blade18-npu1-ubm-diagnose]display vbussw ub-memory-decoder information slot 18 ubpu 1 iou 1 mar 1 entry 0 to 63
+------------------------------------------------------------------------------------------------------------------------------------
+EntryId DecoderId BlockId Valid HpaLow              HpaHigh             Flag        Lb  DstCNA      TokenId     UBA
+------------------------------------------------------------------------------------------------------------------------------------
+0       0         0       1     0x120000000000      0x121fffffffff      0xf         0   0x406a      0x1         0x0000028180000000
+0       0         1       1     0x122000000000      0x123fffffffff      0xf         0   0x409a      0x1         0x0000028200000000
+0       0         2       0     -                   -                   -           -   -           -           -
+0       0         3       0     -                   -                   -           -   -           -           -
+1       0         0       1     0x124000000000      0x125fffffffff      0xf         0   0x40ba      0x1         0x0000028280000000
+1       0         1       1     0x126000000000      0x127fffffffff      0xf         0   0x40da      0x1         0x0000028300000000
+1       0         2       0     -                   -                   -           -   -           -           -
+1       0         3       0     -                   -                   -           -   -           -           -
+2       1         0       0     -                   -                   -           -   -           -           -
+2       1         1       0     -                   -                   -           -   -           -           -
+2       1         2       0     -                   -                   -           -   -           -           -
+2       1         3       0     -                   -                   -           -   -           -           -
+3       1         0       0     -                   -                   -           -   -           -           -
+3       1         1       0     -                   -                   -           -   -           -           -
+3       1         2       0     -                   -                   -           -   -           -           -
+3       1         3       0     -                   -                   -           -   -           -           -
+4       1         0       0     -                   -                   -           -   -           -           -
+4       1         1       0     -                   -                   -           -   -           -           -
+4       1         2       0     -                   -                   -           -   -           -           -
+4       1         3       0     -                   -                   -           -   -           -           -
+5       1         0       0     -                   -                   -           -   -           -           -
+5       1         1       0     -                   -                   -           -   -           -           -
+5       1         2       0     -                   -                   -           -   -           -           -
+5       1         3       0     -                   -                   -           -   -           -           -
+6       1         0       0     -                   -                   -           -   -           -           -
+6       1         1       0     -                   -                   -           -   -           -           -
+6       1         2       0     -                   -                   -           -   -           -           -
+6       1         3       0     -                   -                   -           -   -           -           -
+7       1         0       0     -                   -                   -           -   -           -           -
+7       1         1       0     -                   -                   -           -   -           -           -
+7       1         2       0     -                   -                   -           -   -           -           -
+7       1         3       0     -                   -                   -           -   -           -           -
+8       1         0       0     -                   -                   -           -   -           -           -
+8       1         1       0     -                   -                   -           -   -           -           -
+8       1         2       0     -                   -                   -           -   -           -           -
+8       1         3       0     -                   -                   -           -   -           -           -
+9       1         0       0     -                   -                   -           -   -           -           -
+9       1         1       0     -                   -                   -           -   -           -           -
+9       1         2       0     -                   -                   -           -   -           -           -
+9       1         3       0     -                   -                   -           -   -           -           -
+10      1         0       0     -                   -                   -           -   -           -           -
+10      1         1       0     -                   -                   -           -   -           -           -
+10      1         2       0     -                   -                   -           -   -           -           -
+10      1         3       0     -                   -                   -           -   -           -           -
+11      1         0       0     -                   -                   -           -   -           -           -
+11      1         1       0     -                   -                   -           -   -           -           -
+11      1         2       0     -                   -                   -           -   -           -           -
+11      1         3       0     -                   -                   -           -   -           -           -
+12      1         0       0     -                   -                   -           -   -           -           -
+12      1         1       0     -                   -                   -           -   -           -           -
+12      1         2       0     -                   -                   -           -   -           -           -
+12      1         3       0     -                   -                   -           -   -           -           -
+13      1         0       0     -                   -                   -           -   -           -           -
+13      1         1       0     -                   -                   -           -   -           -           -
+13      1         2       0     -                   -                   -           -   -           -           -
+13      1         3       0     -                   -                   -           -   -           -           -
+14      1         0       0     -                   -                   -           -   -           -           -
+14      1         1       0     -                   -                   -           -   -           -           -
+14      1         2       0     -                   -                   -           -   -           -           -
+14      1         3       0     -                   -                   -           -   -           -           -
+15      1         0       0     -                   -                   -           -   -           -           -
+15      1         1       0     -                   -                   -           -   -           -           -
+15      1         2       0     -                   -                   -           -   -           -           -
+15      1         3       0     -                   -                   -           -   -           -           -
+16      1         0       0     -                   -                   -           -   -           -           -
+16      1         1       0     -                   -                   -           -   -           -           -
+16      1         2       0     -                   -                   -           -   -           -           -
+16      1         3       0     -                   -                   -           -   -           -           -
+17      1         0       0     -                   -                   -           -   -           -           -
+17      1         1       0     -                   -                   -           -   -           -           -
+17      1         2       0     -                   -                   -           -   -           -           -
+17      1         3       0     -                   -                   -           -   -           -           -
+18      1         0       0     -                   -                   -           -   -           -           -
+18      1         1       0     -                   -                   -           -   -           -           -
+18      1         2       0     -                   -                   -           -   -           -           -
+18      1         3       0     -                   -                   -           -   -           -           -
+19      1         0       0     -                   -                   -           -   -           -           -
+19      1         1       0     -                   -                   -           -   -           -           -
+19      1         2       0     -                   -                   -           -   -           -           -
+19      1         3       0     -                   -                   -           -   -           -           -
+20      1         0       0     -                   -                   -           -   -           -           -
+20      1         1       0     -                   -                   -           -   -           -           -
+20      1         2       0     -                   -                   -           -   -           -           -
+20      1         3       0     -                   -                   -           -   -           -           -
+21      1         0       0     -                   -                   -           -   -           -           -
+21      1         1       0     -                   -                   -           -   -           -           -
+21      1         2       0     -                   -                   -           -   -           -           -
+21      1         3       0     -                   -                   -           -   -           -           -
+22      1         0       0     -                   -                   -           -   -           -           -
+22      1         1       0     -                   -                   -           -   -           -           -
+22      1         2       0     -                   -                   -           -   -           -           -
+22      1         3       0     -                   -                   -           -   -           -           -
+23      1         0       0     -                   -                   -           -   -           -           -
+23      1         1       0     -                   -                   -           -   -           -           -
+23      1         2       0     -                   -                   -           -   -           -           -
+23      1         3       0     -                   -                   -           -   -           -           -
+24      1         0       0     -                   -                   -           -   -           -           -
+24      1         1       0     -                   -                   -           -   -           -           -
+24      1         2       0     -                   -                   -           -   -           -           -
+24      1         3       0     -                   -                   -           -   -           -           -
+25      1         0       0     -                   -                   -           -   -           -           -
+25      1         1       0     -                   -                   -           -   -           -           -
+25      1         2       0     -                   -                   -           -   -           -           -
+25      1         3       0     -                   -                   -           -   -           -           -
+26      1         0       0     -                   -                   -           -   -           -           -
+26      1         1       0     -                   -                   -           -   -           -           -
+26      1         2       0     -                   -                   -           -   -           -           -
+26      1         3       0     -                   -                   -           -   -           -           -
+27      1         0       0     -                   -                   -           -   -           -           -
+27      1         1       0     -                   -                   -           -   -           -           -
+27      1         2       0     -                   -                   -           -   -           -           -
+27      1         3       0     -                   -                   -           -   -           -           -
+28      1         0       0     -                   -                   -           -   -           -           -
+28      1         1       0     -                   -                   -           -   -           -           -
+28      1         2       0     -                   -                   -           -   -           -           -
+28      1         3       0     -                   -                   -           -   -           -           -
+29      1         0       0     -                   -                   -           -   -           -           -
+29      1         1       0     -                   -                   -           -   -           -           -
+29      1         2       0     -                   -                   -           -   -           -           -
+29      1         3       0     -                   -                   -           -   -           -           -
+30      1         0       0     -                   -                   -           -   -           -           -
+30      1         1       0     -                   -                   -           -   -           -           -
+30      1         2       0     -                   -                   -           -   -           -           -
+30      1         3       0     -                   -                   -           -   -           -           -
+31      1         0       0     -                   -                   -           -   -           -           -
+31      1         1       0     -                   -                   -           -   -           -           -
+31      1         2       0     -                   -                   -           -   -           -           -
+31      1         3       0     -                   -                   -           -   -           -           -
+32      1         0       0     -                   -                   -           -   -           -           -
+32      1         1       0     -                   -                   -           -   -           -           -
+32      1         2       0     -                   -                   -           -   -           -           -
+32      1         3       0     -                   -                   -           -   -           -           -
+33      1         0       0     -                   -                   -           -   -           -           -
+33      1         1       0     -                   -                   -           -   -           -           -
+33      1         2       0     -                   -                   -           -   -           -           -
+33      1         3       0     -                   -                   -           -   -           -           -
+34      1         0       0     -                   -                   -           -   -           -           -
+34      1         1       0     -                   -                   -           -   -           -           -
+34      1         2       0     -                   -                   -           -   -           -           -
+34      1         3       0     -                   -                   -           -   -           -           -
+35      1         0       0     -                   -                   -           -   -           -           -
+35      1         1       0     -                   -                   -           -   -           -           -
+35      1         2       0     -                   -                   -           -   -           -           -
+35      1         3       0     -                   -                   -           -   -           -           -
+36      1         0       0     -                   -                   -           -   -           -           -
+36      1         1       0     -                   -                   -           -   -           -           -
+36      1         2       0     -                   -                   -           -   -           -           -
+36      1         3       0     -                   -                   -           -   -           -           -
+37      1         0       0     -                   -                   -           -   -           -           -
+37      1         1       0     -                   -                   -           -   -           -           -
+37      1         2       0     -                   -                   -           -   -           -           -
+37      1         3       0     -                   -                   -           -   -           -           -
+38      1         0       0     -                   -                   -           -   -           -           -
+38      1         1       0     -                   -                   -           -   -           -           -
+38      1         2       0     -                   -                   -           -   -           -           -
+38      1         3       0     -                   -                   -           -   -           -           -
+39      1         0       0     -                   -                   -           -   -           -           -
+39      1         1       0     -                   -                   -           -   -           -           -
+39      1         2       0     -                   -                   -           -   -           -           -
+39      1         3       0     -                   -                   -           -   -           -           -
+40      1         0       0     -                   -                   -           -   -           -           -
+40      1         1       0     -                   -                   -           -   -           -           -
+40      1         2       0     -                   -                   -           -   -           -           -
+40      1         3       0     -                   -                   -           -   -           -           -
+41      1         0       0     -                   -                   -           -   -           -           -
+41      1         1       0     -                   -                   -           -   -           -           -
+41      1         2       0     -                   -                   -           -   -           -           -
+41      1         3       0     -                   -                   -           -   -           -           -
+42      1         0       0     -                   -                   -           -   -           -           -
+42      1         1       0     -                   -                   -           -   -           -           -
+42      1         2       0     -                   -                   -           -   -           -           -
+42      1         3       0     -                   -                   -           -   -           -           -
+43      1         0       0     -                   -                   -           -   -           -           -
+43      1         1       0     -                   -                   -           -   -           -           -
+43      1         2       0     -                   -                   -           -   -           -           -
+43      1         3       0     -                   -                   -           -   -           -           -
+44      1         0       0     -                   -                   -           -   -           -           -
+44      1         1       0     -                   -                   -           -   -           -           -
+44      1         2       0     -                   -                   -           -   -           -           -
+44      1         3       0     -                   -                   -           -   -           -           -
+45      1         0       0     -                   -                   -           -   -           -           -
+45      1         1       0     -                   -                   -           -   -           -           -
+45      1         2       0     -                   -                   -           -   -           -           -
+45      1         3       0     -                   -                   -           -   -           -           -
+46      1         0       0     -                   -                   -           -   -           -           -
+46      1         1       0     -                   -                   -           -   -           -           -
+46      1         2       0     -                   -                   -           -   -           -           -
+46      1         3       0     -                   -                   -           -   -           -           -
+47      1         0       0     -                   -                   -           -   -           -           -
+47      1         1       0     -                   -                   -           -   -           -           -
+47      1         2       0     -                   -                   -           -   -           -           -
+47      1         3       0     -                   -                   -           -   -           -           -
+48      1         0       0     -                   -                   -           -   -           -           -
+48      1         1       0     -                   -                   -           -   -           -           -
+48      1         2       0     -                   -                   -           -   -           -           -
+48      1         3       0     -                   -                   -           -   -           -           -
+49      1         0       0     -                   -                   -           -   -           -           -
+49      1         1       0     -                   -                   -           -   -           -           -
+49      1         2       0     -                   -                   -           -   -           -           -
+49      1         3       0     -                   -                   -           -   -           -           -
+50      1         0       0     -                   -                   -           -   -           -           -
+50      1         1       0     -                   -                   -           -   -           -           -
+50      1         2       0     -                   -                   -           -   -           -           -
+50      1         3       0     -                   -                   -           -   -           -           -
+51      1         0       0     -                   -                   -           -   -           -           -
+51      1         1       0     -                   -                   -           -   -           -           -
+51      1         2       0     -                   -                   -           -   -           -           -
+51      1         3       0     -                   -                   -           -   -           -           -
+52      1         0       0     -                   -                   -           -   -           -           -
+52      1         1       0     -                   -                   -           -   -           -           -
+52      1         2       0     -                   -                   -           -   -           -           -
+52      1         3       0     -                   -                   -           -   -           -           -
+53      1         0       0     -                   -                   -           -   -           -           -
+53      1         1       0     -                   -                   -           -   -           -           -
+53      1         2       0     -                   -                   -           -   -           -           -
+53      1         3       0     -                   -                   -           -   -           -           -
+54      1         0       0     -                   -                   -           -   -           -           -
+54      1         1       0     -                   -                   -           -   -           -           -
+54      1         2       0     -                   -                   -           -   -           -           -
+54      1         3       0     -                   -                   -           -   -           -           -
+55      1         0       0     -                   -                   -           -   -           -           -
+55      1         1       0     -                   -                   -           -   -           -           -
+55      1         2       0     -                   -                   -           -   -           -           -
+55      1         3       0     -                   -                   -           -   -           -           -
+56      1         0       0     -                   -                   -           -   -           -           -
+56      1         1       0     -                   -                   -           -   -           -           -
+56      1         2       0     -                   -                   -           -   -           -           -
+56      1         3       0     -                   -                   -           -   -           -           -
+57      1         0       0     -                   -                   -           -   -           -           -
+57      1         1       0     -                   -                   -           -   -           -           -
+57      1         2       0     -                   -                   -           -   -           -           -
+57      1         3       0     -                   -                   -           -   -           -           -
+58      1         0       0     -                   -                   -           -   -           -           -
+58      1         1       0     -                   -                   -           -   -           -           -
+58      1         2       0     -                   -                   -           -   -           -           -
+58      1         3       0     -                   -                   -           -   -           -           -
+59      1         0       0     -                   -                   -           -   -           -           -
+59      1         1       0     -                   -                   -           -   -           -           -
+59      1         2       0     -                   -                   -           -   -           -           -
+59      1         3       0     -                   -                   -           -   -           -           -
+60      1         0       0     -                   -                   -           -   -           -           -
+60      1         1       0     -                   -                   -           -   -           -           -
+60      1         2       0     -                   -                   -           -   -           -           -
+60      1         3       0     -                   -                   -           -   -           -           -
+61      1         0       0     -                   -                   -           -   -           -           -
+61      1         1       0     -                   -                   -           -   -           -           -
+61      1         2       0     -                   -                   -           -   -           -           -
+61      1         3       0     -                   -                   -           -   -           -           -
+62      1         0       0     -                   -                   -           -   -           -           -
+62      1         1       0     -                   -                   -           -   -           -           -
+62      1         2       0     -                   -                   -           -   -           -           -
+62      1         3       0     -                   -                   -           -   -           -           -
+63      1         0       0     -                   -                   -           -   -           -           -
+63      1         1       0     -                   -                   -           -   -           -           -
+63      1         2       0     -                   -                   -           -   -           -           -
+63      1         3       0     -                   -                   -           -   -           -           -
+------------------------------------------------------------------------------------------------------------------------------------
+[~Blade18-npu1-ubm-diagnose]</div></section>
+<footer><div class="row"><b>数据来源　info.txt　·　822 行　·　98,383 字节</b><a href="#top">返回顶部 ↑</a></div>
+<div class="mono">SHA-256　970c06884d3c8aa3146cc675ccddd5fe477d63477a6da641f371a7d706d2bdba</div><p>按所提供的配置指导离线解析，未登录设备或修改配置。打印摘要保留结论、证据和验证建议，完整数据请查看 HTML 附录。</p></footer></main>
+<script>
+const $=id=>document.getElementById(id),raw=$('raw'),data=[],lines=raw.textContent.split('\n');
+let iou,mar,filtered=[],lastY=0;
+raw.textContent='';
+lines.forEach((s,i)=>{
+ const a=document.createElement('div'),number=document.createElement('i');number.textContent=i+1;a.append(number,s);raw.appendChild(a);
+ const m=s.match(/iou (\d+) mar (\d+) entry/);if(m){iou=m[1];mar=m[2]}
+ const x=s.trim().split(/\s+/);if(iou&&x.length===11&&x[3]==='1'){
+ const bit=(parseInt(x[6],16)&2)>>1;
+ data.push([i+1,18,1,iou,mar,...x,bit,bit?'非接力写':'接力写'])}
+});
+function render(){
+ const q=$('cna').value.trim().toLowerCase();
+ filtered=data.filter(r=>(!$('iou').value||r[3]===$('iou').value)&&(!$('mar').value||r[4]===$('mar').value)&&(!$('mode').value||r[17]===$('mode').value)&&r[13].toLowerCase().includes(q));
+ $('tally').textContent='共 '+filtered.length+' 条记录，涉及 '+new Set(filtered.map(r=>r[13])).size+' 个不同的 DstCNA。点击行号核对原文。';
+ $('rows').innerHTML=filtered.map(r=>'<tr><td><button class="jump" data-n="'+r[0]+'">L'+r[0]+'</button></td>'+[3,4,5,7,13,11,17,9,10].map(i=>'<td class="'+(i===17?(r[16]?'cool':'hot'):'')+'">'+r[i]+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="10">没有匹配记录，请调整筛选条件。</td></tr>';
+}
+['iou','mar','mode','cna'].forEach(k=>$(k).oninput=render);
+$('reset').onclick=()=>{['iou','mar','mode','cna'].forEach(k=>$(k).value='');render()};
+function jump(n){
+ n=Math.max(1,Math.min(lines.length,Math.trunc(Number(n)||1)));$('line').value=n;
+ const item=raw.children[n-1];raw.querySelector('.hit')?.classList.remove('hit');item.classList.add('hit');
+ raw.scrollTop+=item.getBoundingClientRect().top-raw.getBoundingClientRect().top-raw.clientHeight/3;raw.scrollLeft=0;
+ $('cmd').value=[561,300,39,22,1].find(x=>n>=x);
+}
+document.addEventListener('click',e=>{const n=e.target.dataset.n;if(n){lastY=scrollY;$('original').scrollIntoView();jump(n)}});
+$('back').onclick=()=>window.scrollTo(0,lastY);
+$('go').onclick=()=>jump($('line').value);$('cmd').onchange=()=>jump($('cmd').value);
+$('line').onkeydown=e=>{if(e.key==='Enter')jump($('line').value)};
+function save(content,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+$('download').onclick=()=>save(lines.join('\n'),'info.txt','text/plain;charset=utf-8');
+$('csv').onclick=()=>save('\ufeffLine,Slot,UBPU,IOU,MAR,EntryId,DecoderId,BlockId,Valid,HpaLow,HpaHigh,Flag,Lb,DstCNA,TokenId,UBA,WR_DELAY_COMP,WriteMode\r\n'+filtered.map(r=>r.join(',')).join('\r\n'),'decoder-filtered.csv','text/csv;charset=utf-8');
+$('print').onclick=()=>window.print();render();
+</script></body></html>

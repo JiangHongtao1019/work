@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step5 Pro · SWA 的 QKV 归一化与 QK 旋转</title>
+<style>
+:root{--ink:#132f37;--soft:#4d6570;--green:#00745f;--mint:#e5f6ef;--line:#d4e0df;--orange:#ab4b1a;--paper:#f7f9f8;--mono:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.75 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(1060px,92%);margin:auto}
+header,footer,.spread,.brand,.heading,.bar,.axis{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{padding:19px 0;border-bottom:1px solid var(--line);font-size:14px}
+.brand{font-weight:700;gap:11px}
+.brand svg{width:32px;height:26px;color:var(--green)}
+.mono,code,select,.no,.num,output{font-family:var(--mono)}
+.tag,small,footer{font-size:13px;color:var(--soft)}
+.tag{letter-spacing:.035em}
+p,h1,h2,h3,figure{margin:0}
+h1,h2,h3{line-height:1.4;letter-spacing:-.025em}
+h1{font-size:clamp(29px,3.15vw,42px);font-weight:750;line-height:1.28}
+h2{font-size:24px}
+h3{font-size:17px}
+p{color:var(--soft)}
+strong{color:var(--ink)}
+em{font-style:normal;color:var(--green);font-weight:700}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{color:#004737}
+:focus-visible{outline:3px solid #16a887;outline-offset:4px}
+.hero{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:5%;padding:37px 0 33px}
+.kicker{font:600 15px/1.5 var(--mono);color:var(--green);margin-bottom:10px}
+.hero p{max-width:36em;margin:14px 0 0;line-height:1.85}
+.metric{padding:17px 22px 19px;border:1px solid var(--line);border-radius:14px;background:white}
+.metric label{font-size:14px;font-weight:650}
+select{padding:5px 7px;border:1px solid #abc7be;background:#fff;color:var(--green);border-radius:6px;font-size:14px;cursor:pointer;font-weight:700}
+.metric .summary{display:flex;align-items:baseline;gap:14px;margin:5px 0 8px;font-size:14px;color:var(--soft)}
+.summary b{font:700 36px/1.23 var(--mono);letter-spacing:-.05em;color:var(--green)}
+.bar{display:grid;grid-template-columns:45px 1fr 91px;gap:8px;line-height:1.85;font-size:14px}
+.bar i{display:block;height:10px;background:#8da0a8;border-radius:2px}
+.bar.after i{background:var(--green)}
+.bar.after{color:var(--green);font-weight:650}
+.bar .num{text-align:right;white-space:nowrap}
+section{border-top:1px solid var(--line);padding:27px 0 30px}
+.heading{justify-content:flex-start;gap:13px;margin-bottom:17px}
+.no{font-size:16px;font-weight:700;color:var(--green);letter-spacing:.05em}
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.path{border:1px solid var(--line);border-radius:14px;padding:19px 22px;background:white}
+.path.fused{border-color:#9fcfc0;background:#eff9f4}
+.fused h3{color:var(--green)}
+.path .spread{margin-bottom:13px}
+.path small{text-align:right}
+.path{min-width:0;display:flex;flex-direction:column}
+.path code{font:600 14px/1.5 var(--mono);overflow-wrap:anywhere;user-select:all}
+.op code{display:block;color:var(--ink);font-size:13px}
+.entry{text-align:center;margin-bottom:9px;color:var(--green)}
+.entry code{display:block;font-size:15px}
+.kernel{margin-top:auto;padding-top:13px}
+.kernel small{display:block;text-align:left;border-top:1px solid var(--line);padding-top:10px}
+.kernel a{display:block;line-height:1.45}
+.path .lane{grid-template-columns:32px minmax(0,1fr)}
+.fused .inside{margin-bottom:12px}
+.path:not(.fused) .lanes{margin-bottom:12px}
+@media(max-width:950px){.path code,.entry code{font-size:13px}.op code{font-size:12px}}
+.path .op{padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);text-align:center;font-size:14px;line-height:1.65}
+.lanes{display:grid;gap:6px;margin-top:10px}
+.lane{display:grid;grid-template-columns:32px 1fr;gap:9px;align-items:center}
+.lane b,.pair b{font:700 17px/1 var(--mono)}
+.lane b{text-align:center}
+.lane:last-child b,.vnote{color:var(--orange)}
+.fused .op{background:white;border-color:#bdded1}
+.fused .inside{border:1.5px dashed #5aaa92;border-radius:9px;padding:10px 12px 11px;background:#ddf2e9}
+.inside .op{border:0;padding:5px 7px}
+.inside>.op{background:none;font-weight:650;color:var(--green);padding:0}
+.inside .lanes{margin-top:8px}
+.vnote{font-size:13px}
+.benefits{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:16px 3px 0;font-size:15px}
+.benefits strong{display:block;margin-bottom:2px}
+.math{display:grid;grid-template-columns:1.25fr 1fr;gap:42px;align-items:center}
+.steps p{font-size:15px;margin:5px 0 14px}
+.pair{display:flex;align-items:center;gap:7px;margin:9px 0;font:15px var(--mono);color:#5d7175}
+.pair span{white-space:nowrap;padding:6px 10px;border-radius:6px;background:#e1eae9;color:#37565b}
+.pair span:first-child{background:#cbeee0;color:var(--green);font-weight:700}
+.pair span:last-child{margin-left:2px}
+details{margin-top:14px;border-top:1px solid var(--line)}
+summary{font-weight:600;font-size:15px;color:var(--green);cursor:pointer;padding:12px 0 1px}
+details[open] summary{padding-bottom:10px}
+.formula{font-family:var(--mono);font-size:15px;line-height:1.85;overflow-wrap:anywhere;background:white;border-left:3px solid #79b9aa;padding:10px 14px;margin-bottom:10px}
+.demo{border:1px solid var(--line);border-radius:14px;background:white;padding:17px 21px}
+.demo figcaption{font-size:15px;font-weight:650}
+.demo .spread{gap:6px}
+.demo svg{display:block;width:100%;height:178px}
+.demo .coord{font:600 15px var(--mono);color:var(--green);text-align:center;margin:0 0 10px}
+.demo .axis{gap:9px;font:13px var(--mono);color:var(--soft)}
+input[type=range]{width:100%;min-width:40px;accent-color:var(--green);cursor:pointer;margin:0}
+output{font-size:16px;color:var(--green);font-weight:700}
+.verify{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.verify p{font-size:15px;margin-top:6px}
+.data{margin-top:19px}
+table{border-collapse:collapse;width:100%;font-size:14px;background:white;text-align:right}
+th,td{padding:6px 12px;border-bottom:1px solid #e1e9e7}
+th{color:#36555c;background:#eaf0ef}
+td{font-family:var(--mono)}
+td:last-child{color:var(--green);font-weight:bold}
+tr.current{background:#e3f6ee}
+.data small{display:block;margin-top:10px}
+footer{padding:17px 0 32px;border-top:1px solid var(--line);flex-wrap:wrap}
+footer nav{display:flex;gap:17px;flex-wrap:wrap}
+@media(max-width:900px){.hero{grid-template-columns:1.15fr 1fr;gap:22px}.metric,.path,.demo{padding:15px}.math{gap:24px}.pair{font-size:14px}.pair span{padding:6px}.path small{font-size:12px}.path .spread{gap:6px}.inside .op,.path .op{font-size:13px}}
+@media(max-width:740px){
+main,header,footer{width:91%}header{padding:14px 0}.tag{font-size:11px;letter-spacing:0}.brand{font-size:13px;gap:7px}.brand svg{width:25px}
+.hero,.paths,.math,.benefits,.verify{grid-template-columns:1fr;gap:15px}.hero{padding:24px 0}.hero p{font-size:15px;margin-top:11px}
+h1{font-size:clamp(25px,6.2vw,32px)}h2{font-size:20px}.kicker{font-size:14px}.heading{gap:10px}
+section{padding:23px 0}.benefits{gap:10px;margin-top:13px}.benefits strong{display:inline;margin-right:6px}.metric .summary b{font-size:31px}
+.path .op,.inside .op{font-size:14px}.demo svg{height:160px}.math{gap:14px}.math>*,.paths>*,.hero>*{min-width:0}
+.pair{gap:5px;font-size:13px}.pair span{padding:6px 7px}.verify{gap:16px}th,td{font-size:12px;padding:6px 4px}.spread{gap:7px;flex-wrap:wrap}.bar{grid-template-columns:44px 1fr 86px}.formula{font-size:13px}footer{gap:8px}footer nav{gap:12px}}
+@media print{body{background:#fff;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}main,header,footer{width:100%}.hero,.math,.paths,.benefits,.verify{grid-template-columns:1fr 1fr;gap:12px}section,.hero{padding:14px 0}.path,.metric,.demo{break-inside:avoid}.math,.verify,table{break-inside:avoid}input[type=range]{display:none}h1{font-size:24px}h2{font-size:19px}p,.hero p,.benefits,.steps p,.verify p{font-size:12px}td,th{padding:2px 7px}.pair{font-size:12px}.pair span{padding:5px}footer a{color:var(--ink)}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 3h8c6 0 6 10 13 10h9M2 13h30M2 23h8c6 0 6-10 13-10"/></svg>Step5 Pro · 算子笔记</div>
+<div class="tag mono">Ascend 950DT / Triton</div>
+</header>
+<main>
+<div class="hero">
+<div>
+<div class="kicker">swa_qkv_norm_rope</div>
+<h1>SWA 的 QKV 归一化与 QK 旋转</h1>
+<p>滑动窗口注意力（SWA）拿到投影结果后，只需<strong>一次 Triton 调用</strong>。Q、K、V 都做归一化，只有 Q 和 K 再按位置旋转。</p>
+</div>
+<figure class="metric" aria-label="不同 token 数下的单次算子耗时对比">
+<div class="spread"><label for="tokens">图回放 · 单次耗时</label><select id="tokens" aria-label="选择输入的 token 数"><option value="1">1 token</option><option value="4">4 token</option><option value="5">5 token</option><option value="8">8 token</option><option value="16">16 token</option><option value="17">17 token</option><option value="32">32 token</option><option value="48" selected>48 token</option><option value="64">64 token</option><option value="128">128 token</option><option value="256">256 token</option><option value="511">511 token</option><option value="512">512 token</option><option value="1024">1024 token</option><option value="2048">2048 token</option><option value="4096">4096 token</option><option value="8192">8192 token</option></select></div>
+<div aria-live="polite"><div class="summary"><b id="ratio">3.43×</b><span>耗时减少 <strong id="pct">70.8%</strong></span></div>
+<div class="bar">原路径<i></i><span class="num" id="old">22.667 μs</span></div>
+<div class="bar after">融合后<i id="fill" style="width:29.17%"></i><span class="num" id="now">6.612 μs</span></div></div>
+</figure>
+</div>
+<section>
+<div class="heading"><span class="no">01</span><h2>这次把哪些步骤合在了一起？</h2></div>
+<div class="paths">
+<article class="path">
+<div class="spread"><h3>融合前 · 分开调用</h3><small>先查表，再分别处理</small></div>
+<div class="op">位置裁剪与 cos、sin 查表<code>clamp → index_select × 2</code></div>
+<div class="lanes">
+<div class="lane"><b>Q</b><div class="op">RMSNorm + RoPE<code>triton_fused_rmsnorm_adjacent_rope</code></div></div>
+<div class="lane"><b>K</b><div class="op">RMSNorm + RoPE<code>triton_fused_rmsnorm_adjacent_rope</code></div></div>
+<div class="lane"><b>V</b><div class="op">转 FP32 → RMSNorm → 转 BF16<code>torch_npu.npu_rms_norm</code></div></div>
+</div>
+<div class="kernel"><small>融合前的 Triton 内核 · Q、K 各调用一次</small><a href="https://github.com/stepfun-ai/vllm-ascend-internal/blob/7fbd199ca29fa410e28432a73c69837292dc0e50/vllm_ascend/models/step4pro/triton_kernels.py"><code>_step4pro_rmsnorm_adj_rope_full_kernel</code></a></div>
+</article>
+<article class="path fused">
+<div class="spread"><h3>融合后 · 一次调用</h3><small>直接读取三个独立张量</small></div>
+<div class="entry">vLLM Ascend 算子入口<code>triton_fused_swa_qkv_norm_rope</code></div>
+<div class="inside">
+<div class="op">在内核里按位置读取 cos 和 sin</div>
+<div class="lanes">
+<div class="lane"><b>Q</b><div class="op">RMSNorm → RoPE</div></div>
+<div class="lane"><b>K</b><div class="op">RMSNorm → RoPE</div></div>
+<div class="lane"><b>V</b><div class="op">RMSNorm　<span class="vnote">不旋转</span></div></div>
+</div></div>
+<div class="entry">step-kernel 对应接口<code>step_kernel.swa_qkv_norm_rope</code></div><div class="kernel"><small>融合后的 Triton 内核 · 每批调用一次</small><a href="https://github.com/stepfun-ai/vllm-ascend-internal/blob/9d10d2d8854fc53a79641ca45665b8f3fce12120/vllm_ascend/models/step4pro/triton_kernels.py#L93"><code>_swa_qkv_norm_rope_kernel</code></a></div>
+</article>
+</div>
+<div class="benefits">
+<p><strong>减少算子调度</strong>原来 Q 和 K 各用一个内核完成归一化与旋转。新内核把这两路计算、位置查表和 V 的归一化合在了一起。</p>
+<p><strong>减少中间张量读写</strong>内核直接读位置缓存，省去本批次的 cos、sin 临时张量。Q、K、V 以 BF16 读入和写出，内部用 FP32 计算。</p>
+</div>
+</section>
+<section>
+<div class="heading"><span class="no">02</span><h2>一个 128 维的注意力头怎么算？</h2></div>
+<div class="math">
+<div class="steps">
+<h3>第一步 · 均方根归一化（RMSNorm）</h3>
+<p>把一个头的 128 个数分别平方，求平均，加上很小的 ε 后开方。每个数都除以这个值，再乘对应通道的权重。Q、K、V 各有一组权重。</p>
+<h3>第二步 · 旋转位置编码（RoPE）</h3>
+<div class="pair" aria-label="通道索引从零开始，第零和第一通道组成一对，依此类推"><span>(0, 1)</span><span>(2, 3)</span><span>(4, 5)</span>…<span>(126, 127)</span></div>
+<p>Q 和 K 的每个头按相邻偶、奇通道分成 <strong>64 对</strong>。把一对数看作平面坐标，按 token 位置和通道对编号查出旋转角的 cos、sin。旋转改变方向，保持向量长度。</p>
+<details><summary>展开计算公式</summary>
+<div class="formula">r = √(Σ xᵢ² / 128 + ε)<br>yᵢ = (xᵢ / r) · wᵢ</div>
+<p>i 从 0 到 127，w 为对应的归一化权重，本次测试 ε = 10⁻⁵。V 直接输出 y。对 Q、K 的第 j 对，取 a = y<sub>2j</sub>，b = y<sub>2j+1</sub>，j 从 0 到 63。</p>
+<div class="formula">a′ = a · cos θ − b · sin θ<br>b′ = b · cos θ + a · sin θ</div>
+<p>θ 由位置和 j 决定。内核将位置限制在缓存范围内，读出对应的 cos θ、sin θ，再把结果写回输出的偶、奇通道。</p>
+</details>
+</div>
+<figure class="demo">
+<div class="spread"><figcaption>示例 · 归一化后的一对数 (3, 4)</figcaption><output id="deg" for="angle">90°</output></div>
+<svg viewBox="0 0 340 200" role="img" aria-label="灰色虚线表示旋转前的向量，绿色实线表示旋转后的向量">
+<defs>
+<pattern id="grid" x="10" y="0" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M 16 0 H 0 V 16" stroke="#e5eeeb" stroke-width="1" fill="none"/></pattern>
+<marker id="tip" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#00745f"/></marker>
+</defs>
+<rect width="320" height="192" x="10" fill="url(#grid)"/>
+<g stroke="#b1c6c4" stroke-width="1.2"><path d="M10 96H330M170 0V192"/><circle cx="170" cy="96" r="80" fill="none" stroke-dasharray="3 4"/></g>
+<g font-family="inherit" font-size="13" fill="#516872"><text x="178" y="13">奇通道</text><text x="286" y="89">偶通道</text><text x="226" y="29">原向量</text></g>
+<path d="M170 96L218 32" stroke="#748b99" stroke-width="3" stroke-dasharray="5 4"/>
+<circle cx="218" cy="32" r="4" fill="#748b99"/>
+<path id="arc" d="M188 72 A30 30 0 0 0 146 78" stroke="#16a881" stroke-width="2" fill="none"/>
+<line id="vector" x1="170" y1="96" x2="106" y2="48" stroke="#00745f" stroke-width="3.5" marker-end="url(#tip)"/>
+<circle cx="170" cy="96" r="3.5" fill="#17343c"/>
+</svg>
+<div class="coord">(3, 4) → <span id="xy">(−4, 3)</span>　长度 = 5</div>
+<div class="axis"><span>0°</span><input type="range" aria-label="旋转角度" min="0" max="180" value="90" step="1" id="angle"><span>180°</span></div>
+<small>拖动滑块观察旋转。实际角度由位置缓存给出。</small>
+</figure>
+</div>
+</section>
+<section>
+<div class="heading"><span class="no">03</span><h2>实测快了多少？</h2></div>
+<div class="verify">
+<div><h3>17 组长度，算子加速 <em>1.43×–7.10×</em></h3>
+<p>单张 Ascend 950DT，使用随机 BF16 投影结果。Q 有 192 个头，K、V 各 8 个头，每头 128 维。输入的 token 总数记为 T，测试范围为 1 到 8192。</p></div>
+<div><h3>只测投影之后、注意力计算之前</h3>
+<p>逐项核对 Q、K、V 输出，相对容差 0.01，绝对容差 0.001。耗时不含投影、注意力和其他模型层，无法直接推算整模型吞吐提升。</p></div>
+</div>
+<details class="data" id="all"><summary>查看 17 组图回放数据与计时方法</summary><p>本页沿用 step-kernel 版的实测数据。vLLM Ascend 已内置同名内核，可独立运行。框架版的复测结果见 <a href="https://github.com/stepfun-ai/vllm-ascend-internal/pull/19">MR #19</a>。</p>
+<table id="measure"><thead><tr><th scope="col">Token 数</th><th scope="col">原路径 (μs)</th><th scope="col">融合后 (μs)</th><th scope="col">加速比</th></tr></thead>
+<tbody><tr><td>1</td><td>14.656</td><td>2.064</td><td>7.101×</td></tr>
+<tr><td>4</td><td>17.390</td><td>2.525</td><td>6.886×</td></tr>
+<tr><td>5</td><td>18.239</td><td>2.719</td><td>6.707×</td></tr>
+<tr><td>8</td><td>18.479</td><td>3.305</td><td>5.592×</td></tr>
+<tr><td>16</td><td>17.758</td><td>4.103</td><td>4.328×</td></tr>
+<tr><td>17</td><td>17.475</td><td>4.286</td><td>4.077×</td></tr>
+<tr><td>32</td><td>20.144</td><td>5.441</td><td>3.702×</td></tr>
+<tr><td>48</td><td>22.667</td><td>6.612</td><td>3.428×</td></tr>
+<tr><td>64</td><td>23.839</td><td>7.609</td><td>3.133×</td></tr>
+<tr><td>128</td><td>31.539</td><td>11.401</td><td>2.766×</td></tr>
+<tr><td>256</td><td>41.320</td><td>18.979</td><td>2.177×</td></tr>
+<tr><td>511</td><td>63.513</td><td>36.731</td><td>1.729×</td></tr>
+<tr><td>512</td><td>65.152</td><td>33.831</td><td>1.926×</td></tr>
+<tr><td>1024</td><td>111.810</td><td>63.699</td><td>1.755×</td></tr>
+<tr><td>2048</td><td>197.484</td><td>124.731</td><td>1.583×</td></tr>
+<tr><td>4096</td><td>365.523</td><td>244.027</td><td>1.498×</td></tr>
+<tr><td>8192</td><td>697.362</td><td>486.752</td><td>1.433×</td></tr></tbody></table>
+<small>预热后，每张 NPU Graph 包含 15 次调用，每轮回放 4 遍，计时除以 60 得到单次平均耗时。表中取 7 轮的中位数。加速比为原路径耗时除以融合后耗时，保留三位小数。顶部选择器显示两位小数。</small>
+</details>
+<details><summary>查看分块策略与适用条件</summary>
+<p>默认 192 个 Q 头时，T ≤ 2 每块处理 8 个头，3 ≤ T ≤ 10 每块处理 32 个头，T ≥ 11 每块处理 64 个头。小批量拆成更多任务，便于多核并行。</p>
+<p>当 K、V 各有 8 个头，T ≥ 512 且能被 8 整除时，一个 KV 分块处理 8 个 token；其他长度每次处理 1 个 token。空输入直接返回空张量。</p>
+<p>当前框架在启用 Triton 融合、开启 V 归一化、头维度为 128、三路 ε 相同且未配置输入裁剪时尝试调用。内核面向 Ascend 950DT 的连续 BF16 投影和 FP32 权重、缓存。可用性或布局不满足时保留原路径，长序列 MTP 分块流程保持原样。</p>
+</details>
+</section>
+</main>
+<footer><span>Step5 Pro · SWA　/　2026.12.14</span><nav aria-label="代码与数据"><a href="https://github.com/stepfun-ai/vllm-ascend-internal/pull/19">框架 MR #19</a><a href="https://github.com/stepfun-ai/step-kernel/pull/56">算子 MR #56</a><a href="https://github.com/stepfun-ai/step-kernel/blob/f269a974d9149af0b99d73e8bf124731fd62763b/src/step_kernel/backends/_ascend/triton/ops/swa_qkv_norm_rope.py">step-kernel 源码</a><a href="https://github.com/stepfun-ai/vllm-ascend-internal/commit/9d10d2d8854fc53a79641ca45665b8f3fce12120">框架接入</a><a href="https://github.com/stepfun-ai/step-kernel/blob/f269a974d9149af0b99d73e8bf124731fd62763b/benchmark/deliveries/swa_qkv_norm_rope/step5pro/ascend950dt/synthetic/graph.csv">原始数据</a></nav></footer>
+<script>
+const el = id => document.getElementById(id);
+const rows = [...el('measure').tBodies[0].rows];
+function updateTiming(){
+  const row = rows[el('tokens').selectedIndex];
+  const [,old,now] = [...row.cells].map(c => parseFloat(c.textContent));
+  el('ratio').textContent = (old/now).toFixed(2)+'×';
+  el('pct').textContent = (100*(1-now/old)).toFixed(1)+'%';
+  el('fill').style.width = (100*now/old)+'%';
+  el('old').textContent = old.toFixed(3)+' μs';
+  el('now').textContent = now.toFixed(3)+' μs';
+  rows.forEach(r=>r.classList.toggle('current',r===row));
+}
+function rotate(){
+  const angle=Number(el('angle').value), t=angle*Math.PI/180;
+  const x=3*Math.cos(t)-4*Math.sin(t), y=4*Math.cos(t)+3*Math.sin(t);
+  const label=n=>String(Number(n.toFixed(2))).replace('-', '−');
+  el('deg').textContent=angle+'°';
+  el('angle').setAttribute('aria-valuetext',angle+' 度');
+  el('xy').textContent='('+label(x)+', '+label(y)+')';
+  el('vector').setAttribute('x2',170+16*x);
+  el('vector').setAttribute('y2',96-16*y);
+  el('arc').setAttribute('d',angle ? 'M188 72 A30 30 0 0 0 '+(170+6*x)+' '+(96-6*y) : '');
+}
+el('angle').addEventListener('input',rotate);
+el('tokens').addEventListener('change',updateTiming);
+rotate();updateTiming();
+</script>
+</body>
+</html>

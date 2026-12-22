@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step5 · CATLASS 算子融合与接入</title>
+<style>
+:root{--ink:#152e35;--muted:#47646a;--teal:#006b60;--mint:#e0f5eb;--paper:#f7f8f3;--line:#d0ded8;--blue:#e7eff8;--white:#fff;--mono:Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.72 "Segoe UI","Microsoft YaHei",sans-serif}header{background:#103a38;color:#f6fff9}nav,main,.hero{max-width:1120px;margin:auto;padding-inline:32px}nav{display:flex;align-items:center;justify-content:space-between;padding-block:18px;border-bottom:1px solid #ffffff29}nav a{color:#e5f9ed;text-decoration:none;margin-left:20px;font-size:14px}nav strong{font-family:var(--mono);letter-spacing:.04em}.hero{padding-block:37px 38px}.hero h1{font-size:clamp(33px,4.7vw,57px);line-height:1.13;letter-spacing:-.035em;margin:0 0 16px}.hero p{color:#d4e8df;margin:0;max-width:840px}.hero code{color:#fff}main{padding-bottom:45px}section{margin-top:36px;scroll-margin-top:16px}h2{font-size:clamp(23px,3vw,31px);letter-spacing:-.035em;margin:0 0 10px;line-height:1.35}h3{font-size:18px;line-height:1.45;margin:0 0 7px}p{margin:5px 0 12px}code,pre{font-family:var(--mono);font-size:.91em}code{overflow-wrap:anywhere}a{color:var(--teal);text-underline-offset:3px}button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #d78f14;outline-offset:3px}.panel,.card,.tablebox{border:1px solid var(--line);background:white;border-radius:14px}.panel{overflow:hidden}.controls{display:flex;gap:18px;justify-content:space-between;align-items:end;flex-wrap:wrap;padding:17px 23px;background:#f1f5ef;border-bottom:1px solid var(--line)}.control-label{color:var(--muted);display:block;font-weight:650;font-size:13px;margin-bottom:4px}.seg{display:flex;gap:3px;background:#dce7df;border-radius:8px;padding:3px}.seg button{border:0;background:transparent;color:var(--ink);font-weight:620;padding:5px 14px;border-radius:6px}.seg button[aria-pressed=true]{background:#195b51;color:white}select{max-width:100%;padding:6px 32px 6px 12px;border:1px solid #9bb3a7;border-radius:7px;color:var(--ink);background:white}.flow{padding:21px 23px}.flow h3{font-size:22px}.steps{display:grid;grid-template-columns:minmax(0,.75fr) 20px minmax(0,1.65fr) 20px minmax(0,1fr);align-items:stretch;margin:15px 0}.stage{padding:13px 15px;border-radius:10px;border:1px solid var(--line);background:#f6f7f3}.stage h4{margin:0 0 6px;font-size:15px}.stage p{font-size:14px;line-height:1.6;margin:0}.stage.kernel{background:var(--mint);border:2px solid #27806c}.stage.native{background:#f3eee4;border:2px solid #af9571}.stage.consumer{background:var(--blue);border-color:#b7c9df}.arr{align-self:center;text-align:center;color:var(--muted)}.details{display:grid;grid-template-columns:1fr 1fr;gap:20px}.details p{font-size:14px}.details b{display:block;color:var(--teal)}.trace{margin-top:8px;padding:11px 14px;background:#142f34;color:#effbf5;border-radius:8px;font-size:14px}.trace strong{color:#a4e8c9;margin-right:8px}.note{font-size:14px;color:var(--muted);margin:10px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.card{padding:17px 21px}.card p:last-child{margin-bottom:0}.card code{color:#255a58}.tag{font-size:12px;font-weight:700;color:var(--teal);letter-spacing:.05em}.tablebox{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:610px;font-size:15px}th,td{padding:12px 15px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{background:#eaf1eb;color:#355951}tr:last-child td{border:0}pre{background:#17363a;color:white;padding:14px 16px;border-radius:8px;overflow:auto;line-height:1.55;margin:10px 0}ol{padding-left:24px}li{padding-left:4px;margin:7px 0}footer{border-top:1px solid var(--line);margin-top:30px;padding-top:15px;font-size:14px;color:var(--muted)}footer a{display:inline-block;margin-right:12px}
+@media(max-width:680px){nav,main,.hero{padding-inline:16px}nav a{margin-left:10px}.hero{padding-block:28px}.grid,.details{grid-template-columns:1fr;gap:10px}.steps{grid-template-columns:1fr}.arr{transform:rotate(90deg);line-height:1.2}.controls,.flow{padding:15px}section{margin-top:26px}.stage{padding:11px 13px}.seg button{padding-inline:10px}}
+@media print{nav,.controls{display:none}.panel,.card,.tablebox{break-inside:avoid}body{background:white}a{color:inherit}.hero{padding-block:12px}}
+</style></head>
+<body>
+<header><nav><strong>Step5 / Ascend</strong><div><a href="#routes">分流</a><a href="#fusion">融合细节</a><a href="#ab">A/B 验收</a></div></nav>
+<div class="hero"><h1>CATLASS 算子是怎么融合的？</h1><p>从一层 Attention 的输入看起。vLLM 把权重、位置和缓存地址交给 Step-kernel，CATLASS 在一次设备调用里完成投影、归一化、旋转位置编码，以及本批允许融合的写回。后续 Attention 继续消费这些结果。</p></div></header>
+<main>
+<section id="routes"><h2>选一批请求，看这一层怎么跑</h2><p class="note">按测试分支 <code>ca25fe0ef</code> 展示代码分流。默认使用你们的 paged FP8 KV，假设层的几何、输入和槽位均满足接口；缺少槽位的情况单独列出。</p>
+<div class="panel"><div class="controls"><div><label class="control-label" for="scenario">层和批次</label><select id="scenario">
+<option value="prefill">P · Sparse Prefill</option><option value="decode">D · Sparse 普通 Decode</option><option value="verify">D · Sparse 纯 MTP Verify（eager）</option><option value="mixed">Sparse · Prefill / Decode 混批</option><option value="graph">D · Sparse ACLGraph</option><option value="dense">P / D · Dense（eager）</option><option value="densegraph">D · Dense ACLGraph</option><option value="noslot">Sparse · 本步无可用 FP8 写回目标</option><option value="hisparse">Sparse · HiSparse</option>
+</select></div><div><span class="control-label">CATLASS 服务开关</span><div class="seg" role="group" aria-label="对照基线与实验组"><button id="off" aria-pressed="false">0 · 基线</button><button id="on" aria-pressed="true">1 · 实验</button></div></div></div>
+<div class="flow" aria-live="polite"><h3 id="heading"></h3><div class="steps"><div class="stage"><h4>输入</h4><p id="input"></p></div><div class="arr" aria-hidden="true">→</div><div class="stage kernel" id="producer"><h4 id="kernel"></h4><p id="inside"></p></div><div class="arr" aria-hidden="true">→</div><div class="stage consumer"><h4>交给下游</h4><p id="after"></p></div></div><div class="details"><p><b>主 KV 缓存</b><span id="kv"></span></p><p><b id="second"></b><span id="state"></span></p></div><div class="trace"><strong>Profiling 对照</strong><span id="trace"></span></div></div></div>
+<noscript>启用 JavaScript 可切换批次。下方表格列出了三种融合路径。</noscript></section>
+<section id="customer"><h2>客户主干已经融合了哪些步骤？</h2><p>对照客户 vLLM-Ascend 主干 <code>3ded3c51a</code> 与测试分支 <code>ca25fe0ef</code>。客户把投影后的几段计算做了融合；PR32 将起点前移到 hidden states，让投影和后处理共享一次设备调用。</p>
+<div class="tablebox"><table><thead><tr><th>路径</th><th>客户主干已实现</th><th>我们开启 CATLASS 后</th></tr></thead><tbody>
+<tr><td>Dense FP8</td><td>QKVG 合并投影；后续 Q/K Norm、RoPE 和 FP8 KV 写回可融合。</td><td>符合条件的 eager 批次把这两段并入同一个 kernel。</td></tr>
+<tr><td>Sparse 普通批次</td><td>已有 packed projection，也可将主 Q/K 后处理与缓存写入放到辅助流，与 Indexer 计算重叠。</td><td>CATLASS 同时做主投影、Indexer 前处理和可用的 FP8 写回。Summary 由 DSA 更新。</td></tr>
+<tr><td>Sparse 纯 MTP Verify</td><td>符合条件时，Indexer Norm、RoPE、TailRing 与 Summary 已可由一个专用算子完成；主投影、主 KV 仍是其他任务。</td><td>符合条件的 eager 批次把主投影、主 KV、Indexer 和两份索引状态的更新都并入同一次 launch。</td></tr></tbody></table></div>
+<p class="note">客户镜像固定的 Step-kernel dev19（7b1921485）已有早期 prologue API，缺少当前接入检查的 packed Score 权重接口；客户模型入口也未调用 PR32 prologue。指南基于 e492210，远端 PR32 已前进到 a0512b0，新增 950DT RoPE 合并读取和长 Verify 的 Index Q 分组。比较端到端收益需固定框架、算子包和图模式，再切开关。</p>
+<p><a href="https://github.com/stepfun-ai/vllm-ascend-internal/blob/3ded3c51a860cee55347772e981afc1c0ec3ac57/vllm_ascend/models/step5/model.py#L255">客户 Verify 路径 ↗</a> · <a href="https://github.com/stepfun-ai/step-kernel/commit/a0512b0411700a21858d43ab1f840cec154fa345">PR32 新增优化 ↗</a></p></section>
+<section id="fusion"><h2>同一个 FP8 缓存，三种输出方式</h2><p><code>cacheMode=1</code> 管“谁写 paged FP8 KV”；<code>return_kv</code> 管“是否额外返回按 token 排列的 BF16 K/V”。它们控制两件事。支持 FP8 的普通 Sparse 批次可以同时写 FP8 缓存、返回 BF16 张量。</p>
+<div class="tablebox"><table><thead><tr><th>CATLASS 命中路径</th><th>主 KV</th><th>额外 BF16 K/V</th><th>TailRing / Summary</th></tr></thead><tbody>
+<tr><td>Dense · eager</td><td>kernel 写 FP8 K/V 和 scale</td><td>省略</td><td>Dense 无此步骤</td></tr>
+<tr><td>Sparse · 普通路径</td><td>有目标时 kernel 直接写</td><td>返回</td><td>返回 Index K/Z，由 DSA 更新</td></tr>
+<tr><td>Sparse · 完整 Verify</td><td>kernel 写 FP8 K/V 和 scale</td><td>省略</td><td>同一 kernel 更新，返回的 Index K/Z 为 None</td></tr></tbody></table></div>
+<div class="grid" style="margin-top:15px"><article class="card"><span class="tag">Dense</span><h3>一个矩阵投影出四组结果</h3><p>每个 TP rank 的 BF16 输入为 <code>[T,4096]</code>，权重为 <code>[3472,4096]</code>。每行投影出 Q 的 3072 维、K 的 192 维、V 的 192 维和 16 个 Gate 值。Q 与 K 接着做 RMSNorm、RoPE。</p><p>kernel 根据 <code>slot_mapping</code> 找到每个 token 的目标槽，将 K、V 各自量化成 FP8，分别写入 FP32 scale。返回 Q 和原始 Gate；Attention 之后才做 sigmoid 门控和输出投影。</p></article>
+<article class="card"><span class="tag">Sparse</span><h3>同一投影还要为 Indexer 准备输入</h3><p>除主 Q/K/V 和 Gate 外，还要算 Index Q/K/Z 和 4 个检索头的打分权重。后续 RegionScore 用这些信息检索相关区域，GBSA 再执行稀疏 Attention。</p><p>普通路径分别传主投影权重和 Score 权重。完整 Verify 复用加载阶段准备的 NZ 权重，布局为 <code>5008 + 4 + 12 = 5024</code> 行，依次是原投影、Score、对齐填充。forward 里省去了拼接和格式转换。</p></article></div></section>
+<section><h2>为什么只有纯 Verify 把 Summary 一起写？</h2><p>当前接入给完整融合准备了请求边界、追加后的序列长度、各请求的 ring 基址，以及独立的 Summary 槽位。主 KV 和 Summary 分别使用各自的槽位。普通批次继续把 Index K/Z 交给 DSA，沿用对应的 Prefill、Decode 或混批更新逻辑。</p>
+<div class="grid"><article class="card"><h3>以 16 个请求、每个验证 4 行为例</h3><p>本轮 <code>T = 16 × 4 = 64</code>。vLLM 检查没有 Prefill、每个请求的 <code>query_len &gt; 1</code>、<code>num_decodes × query_len = T</code>，且没有额外填充行。eager 执行、FP8 目标、NZ 权重、ring 和 summary 都就绪，才传 <code>SparseSummaryWriteback</code>。</p></article>
+<article class="card"><h3>其中一个请求处理位置 126–129</h3><p>每个有效 token 的 Index K/Z 写入该请求的 TailRing。位置 127 正好凑齐区域 120–127，kernel 从 ring 取这 8 行，用 Z 对 K 加权汇聚，写出 256 维 FP8 Summary。128 和 129 先留在 ring，等下一个区域凑齐。</p></article></div></section>
+<section id="ab"><h2>在服务里怎么跑 A/B</h2><ol>
+<li>两组固定同一份 vLLM-Ascend、Step-kernel PR32 <code>e492210</code> 或兼容版本、CATLASS 环境、模型、拓扑和图模式。P、D 各自的 worker 都要继承本组开关。</li>
+<li>分别在启动服务的 shell 中选一条执行，再用原启动脚本拉起服务。层在初始化时读取开关，已启动的 worker 需要重启。</li></ol>
+<pre><code># A 组：基线
+export VLLM_ASCEND_ENABLE_STEP5_CATLASS_PROLOGUE=0
+
+# B 组：实验
+export VLLM_ASCEND_ENABLE_STEP5_CATLASS_PROLOGUE=1</code></pre>
+<ol start="3"><li>两组预热相同 shape，重放同一批输入。对比同一侧、rank、层类型、token 行数和批次类型的一次调用。若目标是验证 Sparse 的完整融合，选择 D 侧纯 eager MTP Verify。</li>
+<li>在 <code>kernel_details.csv</code> 和时间线上找 <code>dense_attention_prologue</code> 或 <code>sparse_attention_prologue</code>。核对同一次调用后有没有独立的主 KV writer 和 Summary 更新，再量从投影开始到对应写回完成的墙钟时间。跨 stream 有重叠时，直接相加会高估耗时。</li></ol>
+<p class="note">区域检索、GBSA、输出 Gate 和 o_proj 属于后续计算。仅看到一个 Sparse prologue 名称，无法区分普通路径与完整 Verify。当前分流已通过 CPU 模拟；实际设备耗时、ACLGraph 捕获和重放以新 NPU trace 为准。</p></section>
+<section><h2>代码从哪里读</h2><p>vLLM-Ascend 负责选择路径、传权重和缓存地址。Step-kernel 实现设备 kernel。主 KV 已由 prologue 写入时，vLLM 跳过原 writer 并通知 PD connector。每个 worker 使用按 PID 隔离的 CATLASS JIT 缓存；明确的 launch 前准备错误可回退，launch 错误向上报告。</p>
+<footer><a href="https://github.com/stepfun-ai/vllm-ascend-internal/blob/ca25fe0efafcf879ab1e580045bfbeb83defc2f4/vllm_ascend/models/step5/model.py#L1176">Sparse 分流与调用 ↗</a><a href="https://github.com/stepfun-ai/vllm-ascend-internal/blob/ca25fe0efafcf879ab1e580045bfbeb83defc2f4/vllm_ascend/models/step5/model.py#L2110">Dense 分流与调用 ↗</a><a href="https://github.com/stepfun-ai/step-kernel/tree/e492210ef3c64e6d1070ebc933cb3c9fe652d939/src/step_kernel/ops/atten_prologue">CATLASS 算子源码 ↗</a></footer></section></main>
+<script>
+const el = id => document.getElementById(id);
+let enabled = true;
+function render() {
+  const select = el('scenario'), mode = select.value;
+  const dense = mode === 'dense' || mode === 'densegraph';
+  const active = enabled && mode !== 'densegraph' && mode !== 'hisparse';
+  const verify = active && mode === 'verify', fp8 = mode !== 'noslot';
+  const set = (id, value) => { el(id).textContent = value; };
+  el('on').setAttribute('aria-pressed', String(enabled));
+  el('off').setAttribute('aria-pressed', String(!enabled));
+  el('producer').className = 'stage ' + (active ? 'kernel' : 'native');
+  set('heading', select.selectedOptions[0].textContent);
+  set('input', 'BF16 hidden_states [T,4096]、位置、当前 TP rank 的层权重。T 为本轮打包的 token 行数。');
+  set('kernel', active ? (dense ? 'dense_attention_prologue' : 'sparse_attention_prologue') : 'vLLM 原生前处理');
+  set('inside', active ? (dense ? 'QKVG 投影 → Q/K Norm、RoPE → 主 KV 量化写回。' :
+    '主 QKV、Indexer、Gate 和 Score 投影 → Norm、RoPE' + (fp8 ? ' → 主 KV 量化写回' : '') + (verify ? ' → TailRing / Summary 更新。' : '。')) :
+    '使用原生投影及该层已有的 Norm、RoPE 和缓存写入路径。已有融合程度随后端和批次变化。');
+  set('after', dense ? 'Attention 读取缓存 → sigmoid Gate → o_proj。' :
+    (active && !fp8 ? '原 writer 处理 K/V → ' : '') + (verify ? '' : active ? 'DSA 更新 Summary → ' : '') + 'RegionScore 检索 → GBSA → Gate → o_proj。');
+  set('kv', active ? (fp8 ? 'cacheMode=1。按主 KV 槽写 E4M3FN K/V 和各自的 FP32 scale，通知 PD connector。' :
+    'cacheMode=0。返回 BF16 K/V，由原 writer 按实际缓存和 metadata 处理。') :
+    '基线按现有缓存布局处理。FP8 配置下，原路径也可以使用 FP8 写回。');
+  set('second', dense ? 'Gate 与 BF16 K/V' : 'Indexer 与 Summary');
+  set('state', active ? (dense ? '返回 Q 和 Gate。return_kv=False，省去额外的 BF16 K/V 输出。' :
+    verify ? 'return_kv=False。Index K/Z 已在 kernel 内用于写 ring 和 summary，返回 None，DSA 跳过重复更新。' :
+    'return_kv=True。返回 BF16 K/V 和 Index K/Z；DSA 继续处理 TailRing / Summary。') :
+    (enabled && mode === 'densegraph' ? 'Dense 的 CATLASS 分流限定 eager，图模式使用原路径。' :
+     enabled && mode === 'hisparse' ? 'HiSparse 使用自己的缓存管理和原生前处理。' : '开关为 0，继续使用该后端原有实现。'));
+  set('trace', active ? (dense ? '看同一 Dense 层的前处理和 KV 写回区间；预期融合在一个 kernel 中。' :
+    verify ? '同一次 Verify 的主 KV、TailRing 和 Summary 都在融合段；检查有无重复 writer 或 summary 更新。' :
+    (mode === 'graph' ? '代码在 ACLGraph 分支选择 CATLASS；捕获和重放需真机验收。' : '预期看到 Sparse prologue，后端仍可出现独立的 Summary 更新。')) :
+    '按同一层和同一批次记录原生 producer 及写回，以实际 trace 建立基线。');
+}
+el('scenario').addEventListener('change', render);
+for (const id of ['on', 'off']) el(id).addEventListener('click', () => { enabled = id === 'on'; render(); });
+render();
+</script></body></html>
